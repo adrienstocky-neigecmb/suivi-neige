@@ -75,7 +75,8 @@
     <span class="libelle">Ou choisir dans les listes</span>
     <select id="lSite" aria-label="Site"></select>
     <select id="lCategorie" aria-label="Catégorie"></select>
-    <select id="lPiste" aria-label="Piste ou modèle"></select>
+    <select id="lPiste" aria-label="Piste"></select>
+    <select id="lModele" aria-label="Modèle"></select>
     <select id="lNumero" aria-label="Numéro"></select>
     <p class="erreur" id="errAccueil"></p>
     <button class="principal" id="btnListes">Ouvrir cet équipement</button>
@@ -106,6 +107,12 @@
     <div class="choix" id="avec"></div>
     <span class="libelle" id="libelleType">Type d'action</span>
     <div class="choix" id="types"></div>
+    <div id="blocPetit" hidden>
+      <label for="petit">Petit équipement (facultatif)</label>
+      <select id="petit"></select>
+      <label for="quantite">Quantité traitée (facultatif)</label>
+      <input id="quantite" type="number" inputmode="numeric" min="1" step="1" placeholder="Nombre de pièces">
+    </div>
     <label for="duree">Temps passé (heures)</label>
     <div class="choix serre" id="durees"></div>
     <input id="duree" type="number" inputmode="decimal" step="0.25" min="0.1" placeholder="Autre durée, en heures">
@@ -266,6 +273,7 @@
   let donnees = null, equipement = null, modeHors = false, typeChoisi = '', avecChoisis = [], etatPoints = [];
   let horsInterventions = [], jetonHors = 0;
   let pistesHors = p_get('pistesHors', {});   // { site: [pistes] }, gardé pour le hors ligne
+  let petitsHors = p_get('petitsHors', { activites: [], parSite: {} });   // petits équipements (atelier)
 
   const el = id => document.getElementById(id);
   let vueCourante = '';
@@ -371,27 +379,34 @@
     majListes('site');
     montrer('secAccueil');
   }
-  function groupe(e) { return e.piste || e.modele; }
   function filtres(jusqua) {
-    const site = el('lSite').value, categorie = el('lCategorie').value, piste = el('lPiste').value;
+    const site = el('lSite').value, categorie = el('lCategorie').value;
+    const piste = el('lPiste').value, modele = el('lModele').value;
     return donnees.equipements.filter(e =>
       (!site || e.site === site) &&
       (jusqua === 'site' || !categorie || e.categorie === categorie) &&
-      (jusqua !== 'piste' || !piste || groupe(e) === piste));
+      (jusqua === 'site' || jusqua === 'categorie' || !piste || e.piste === piste) &&
+      (jusqua !== 'modele' || !modele || e.modele === modele));
   }
   function majListes(change) {
     if (change === 'site') remplirSelect(el('lCategorie'), uniques(filtres('site').map(e => e.categorie)), 'Catégorie…');
-    if (change !== 'piste') {
-      const pistes = el('lCategorie').value ? uniques(filtres('categorie').map(groupe)) : [];
-      remplirSelect(el('lPiste'), pistes, 'Piste ou modèle…');
+    if (change === 'site' || change === 'categorie') {
+      const pistes = el('lCategorie').value ? uniques(filtres('categorie').map(e => e.piste)) : [];
+      remplirSelect(el('lPiste'), pistes, 'Toutes les pistes');
       el('lPiste').hidden = pistes.length === 0;
     }
+    if (change !== 'modele') {
+      const modeles = el('lCategorie').value ? uniques(filtres('piste').map(e => e.modele)) : [];
+      remplirSelect(el('lModele'), modeles, 'Tous les modèles');
+      el('lModele').hidden = modeles.length === 0;
+    }
     const pret = el('lSite').value && el('lCategorie').value;
-    remplirSelect(el('lNumero'), pret ? filtres('piste').map(e => e.numero) : [], 'Numéro…');
+    remplirSelect(el('lNumero'), pret ? filtres('modele').map(e => e.numero) : [], 'Numéro…');
   }
   el('lSite').onchange = function () { majListes('site'); };
   el('lCategorie').onchange = function () { majListes('categorie'); };
   el('lPiste').onchange = function () { majListes('piste'); };
+  el('lModele').onchange = function () { majListes('modele'); };
   el('btnRecherche').onclick = function () {
     const saisie = el('recherche').value.trim();
     if (!saisie) { el('errAccueil').textContent = 'Saisir un numéro.'; return; }
@@ -433,6 +448,8 @@
     if (modeHors) {
       remplirSelect(el('siteHors'), donnees.sites, 'Aucun site précis');
       majPisteHors();
+      remplirSelect(el('petit'), [], '');
+      el('quantite').value = '';
     } else {
       el('site').textContent = equipement.site;
       el('categorie').textContent = equipement.categorie;
@@ -450,8 +467,10 @@
     boutons(el('types'), modeHors ? donnees.activites : donnees.types, false, function (choix) {
       typeChoisi = choix[0] || '';
       el('errForm').textContent = '';
+      majPetit();
       if (!modeHors && typeChoisi === donnees.typeEntretien) ouvrirEntretien();
     });
+    majPetit();
     el('duree').value = '';
     boutonsDuree('durees', 'duree');
     if (modeHors) {
@@ -480,7 +499,16 @@
     if (liste.indexOf(avant) !== -1) el('pisteHors').value = avant;
     el('blocPisteHors').hidden = liste.length === 0;
   }
-  el('siteHors').onchange = majPisteHors;
+  /* Petit équipement facultatif : activités prévues (Atelier…) et liste du site choisi */
+  function majPetit() {
+    const avant = el('petit').value;
+    const prevue = modeHors && (petitsHors.activites || []).indexOf(typeChoisi) !== -1;
+    const liste = prevue ? ((petitsHors.parSite || {})[el('siteHors').value] || []) : [];
+    remplirSelect(el('petit'), liste, 'Aucun petit équipement');
+    if (liste.indexOf(avant) !== -1) el('petit').value = avant;
+    el('blocPetit').hidden = liste.length === 0;
+  }
+  el('siteHors').onchange = function () { majPisteHors(); majPetit(); };
   function boutonsDuree(idZone, idChamp) {
     const zone = el(idZone), champ = el(idChamp);
     const accorder = function () {
@@ -496,20 +524,24 @@
     if (!technicien) { el('errForm').textContent = 'Choisir le technicien.'; return; }
     if (!typeChoisi) { el('errForm').textContent = modeHors ? 'Choisir l\'activité.' : 'Choisir le type d\'action.'; return; }
     if (!(duree >= 0.1)) { el('errForm').textContent = 'Indiquer le temps passé.'; return; }
+    const petit = (modeHors && !el('blocPetit').hidden) ? el('petit').value : '';
+    const quantite = petit ? el('quantite').value.trim() : '';
+    if (quantite && !(Number.isInteger(Number(quantite)) && Number(quantite) >= 1)) { el('errForm').textContent = 'Quantité : nombre entier positif.'; return; }
     ecrire('technicien', technicien);
     el('btnEnregistrer').disabled = true;
     el('errForm').textContent = '';
     const equipe = [technicien].concat(avecChoisis);
     const siteHors = modeHors ? el('siteHors').value : '';
     const pisteHors = (modeHors && siteHors && !el('blocPisteHors').hidden) ? el('pisteHors').value : '';
-    const quoi = modeHors ? ['Hors équipement', siteHors, pisteHors].filter(String).join(' – ') : equipement.numero;
+    const quoi = modeHors ? ['Hors équipement', siteHors, pisteHors, petit ? petit + (quantite ? ' × ' + quantite : '') : '']
+      .filter(String).join(' – ') : equipement.numero;
     const resume = [quoi, typeChoisi, texteDuree(duree), equipe.join(' + ')].join(' · ');
     google.script.run
       .withSuccessHandler(function (r) { confirmer(resume + (r && r.enAttente ? ' · en attente de réseau, envoi automatique' : ''), '', ''); })
       .withFailureHandler(surErreur('errForm', 'secForm'))
       .enregistrer(lire('codeEquipe'), {
         hors: modeHors, numero: modeHors ? '' : equipement.numero,
-        site: siteHors, piste: pisteHors, technicien: technicien, avec: avecChoisis,
+        site: siteHors, piste: pisteHors, petit: petit, quantite: quantite, technicien: technicien, avec: avecChoisis,
         type: typeChoisi, duree: duree, commentaire: el('commentaire').value
       });
   };
@@ -624,6 +656,10 @@
         if (r && r.pistes) {
           pistesHors = r.pistes; p_set('pistesHors', r.pistes);
           if (modeHors) majPisteHors();
+        }
+        if (r && r.petits) {
+          petitsHors = r.petits; p_set('petitsHors', r.petits);
+          if (modeHors) majPetit();
         }
         if (jeton !== jetonHors || !modeHors) return;
         horsInterventions = (r && r.interventions) || [];
