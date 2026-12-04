@@ -189,7 +189,8 @@
   const p_get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const p_set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const p_url = new URLSearchParams(location.search);
-  const NUMERO_SCANNE = (p_url.get('n') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  // Garde points (F-R106.1), lettres accentuées (A-SDM Tabé) et espaces : le serveur ignore les espaces
+  const NUMERO_SCANNE = (p_url.get('n') || '').toUpperCase().replace(/[^A-Z0-9À-ÖØ-Þ. -]/g, '').trim();
   const VUE = p_url.get('page') === 'fiche' ? 'fiche' : '';
   let LOGOS = p_get('logos', []);
 
@@ -434,8 +435,12 @@
     const v = el('video'); v.srcObject = p_flux; v.style.display = 'block'; await v.play();
     p_boucle = setInterval(async function () {
       const r = await det.detect(v).catch(() => []);
-      const m = r.length && String(r[0].rawValue).match(/[ABFS]-[A-Z0-9]+/i);
-      if (m) { p_arreter(); numeroCourant = m[0].toUpperCase(); charger(); }
+      // Adresse ?n=… lue en entier (numéros avec espaces : A-SDM Lognan), sinon numéro brut
+      const brut = r.length ? String(r[0].rawValue) : '';
+      let n = '';
+      try { n = new URL(brut).searchParams.get('n') || ''; } catch (e) { /* texte simple */ }
+      if (!n) n = (brut.match(/[ABFS]-[A-Z0-9.]+/i) || [''])[0];
+      if (n) { p_arreter(); numeroCourant = n.toUpperCase(); charger(); }
     }, 300);
   };
 
