@@ -166,6 +166,11 @@
     <div class="choix" id="avec"></div>
     <span class="libelle" id="libelleType">Type d'action</span>
     <div class="choix" id="types"></div>
+    <div class="sousForm" id="confEntretien" role="alertdialog" aria-labelledby="confTexte" hidden>
+      <p id="confTexte" style="margin: 0 0 12px;"></p>
+      <button class="principal" id="btnConfEntretien">Refaire un entretien</button>
+      <button class="secondaire" id="btnConfAnnuler">Annuler</button>
+    </div>
     <div id="blocPetit" hidden>
       <label for="petit">Petit équipement (facultatif)</label>
       <select id="petit"></select>
@@ -259,6 +264,10 @@
     </div>
     <p class="compte" id="ficheCompte"></p>
     <div id="ficheListe"></div>
+    <div id="ficheStatuts" hidden>
+      <h2>Historique des statuts</h2>
+      <div id="ficheStatutsListe"></div>
+    </div>
     <button class="principal" id="btnRetour" style="margin-top: 14px;">Saisir une intervention</button>
   </section>
 
@@ -594,8 +603,10 @@
       typeChoisi = choix[0] || '';
       el('errForm').textContent = '';
       majPetit();
-      if (!modeHors && typeChoisi === donnees.typeEntretien) ouvrirEntretien();
+      el('confEntretien').hidden = true;
+      if (!modeHors && typeChoisi === donnees.typeEntretien) demanderEntretien();
     });
+    el('confEntretien').hidden = true;
     majPetit();
     el('duree').value = '';
     boutonsDuree('durees', 'duree');
@@ -685,6 +696,27 @@
   }
 
   /* ---------- Entretien annuel ---------- */
+  /** Entretien déjà fait cette année : on demande confirmation avant d'en refaire un. */
+  function demanderEntretien() {
+    const deja = donnees.entretienFait || (donnees.etat && donnees.etat.entretien);
+    if (!deja || !el('technicien').value) { ouvrirEntretien(); return; }   // sans technicien : message habituel
+    typeChoisi = '';      // « Enregistrer » reste sans effet tant que ce n'est pas confirmé
+    const texte = el('confTexte');
+    texte.textContent = donnees.typeEntretien + ' déjà fait le ' + deja.le + (deja.par ? ' par ' + deja.par : '') + (deja.bilan ? ' (' + deja.bilan + ')' : '') + '.';
+    if (/^https:/.test(deja.rapport || '')) {
+      const a = creer('a', '', 'Voir le rapport');
+      a.href = deja.rapport; a.target = '_blank'; a.rel = 'noopener';
+      texte.appendChild(document.createTextNode(' ')); texte.appendChild(a);
+    }
+    texte.appendChild(creer('br'));
+    texte.appendChild(document.createTextNode('Voulez-vous vraiment refaire un rapport d\'entretien pour ' + equipement.numero + ' ?'));
+    el('confEntretien').hidden = false;
+    el('confEntretien').scrollIntoView({ block: 'nearest' });
+    el('btnConfAnnuler').focus();
+  }
+  el('btnConfEntretien').onclick = function () { el('confEntretien').hidden = true; typeChoisi = donnees.typeEntretien; ouvrirEntretien(); };
+  el('btnConfAnnuler').onclick = function () { el('confEntretien').hidden = true; annulerTypeEntretien(); };
+
   function ouvrirEntretien() {
     const technicien = el('technicien').value;
     if (!technicien) { annulerTypeEntretien(); el('errForm').textContent = 'Choisir d\'abord le technicien.'; return; }
@@ -807,6 +839,7 @@
     chargerHistoHors(function () {
       el('ficheNumero').textContent = 'Hors équipement';
       el('ficheStatut').hidden = true;
+      el('ficheStatuts').hidden = true;
       afficherLogos('ficheLogo', []);
       el('ficheInfos').hidden = true;
       const nb = horsInterventions.length;
@@ -840,6 +873,17 @@
         el('ficheCompte').textContent = nb === 0 ? 'Aucune intervention enregistrée.'
           : nb + ' intervention' + (nb > 1 ? 's' : '') + (total ? ', ' + texteDuree(total) + ' au total' : '');
         lister(el('ficheListe'), f.interventions, true);
+        const statuts = f.statuts || [];
+        el('ficheStatutsListe').innerHTML = '';
+        statuts.forEach(x => {
+          const div = creer('div', 'histo'), titre = creer('b');
+          titre.style.cssText = 'display: flex; align-items: center; gap: 8px;';
+          titre.appendChild(pastille(x.statut));
+          titre.appendChild(document.createTextNode([x.le, x.par].filter(String).join(' · ')));
+          div.appendChild(titre); div.appendChild(document.createTextNode(x.note));
+          el('ficheStatutsListe').appendChild(div);
+        });
+        el('ficheStatuts').hidden = !statuts.length;
         montrer('secFiche');
       })
       .withFailureHandler(surErreur('errForm', 'secForm'))
