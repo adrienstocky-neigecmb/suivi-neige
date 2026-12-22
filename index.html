@@ -47,6 +47,60 @@
   .logos, .logosEq { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
   .logos img, .logosEq img { flex: 1 1 0; min-width: 0; width: 100%; max-height: 96px; object-fit: contain; }
   #video { width: 100%; border-radius: 8px; display: none; margin: 0 0 12px; }
+  /* Statut : couleur + signe + texte, lisible sans distinguer les couleurs */
+  .statut { border-radius: 8px; overflow: hidden; margin: 0 0 12px; background: #eef2f6; }
+  .statut b { display: flex; align-items: center; gap: 8px; padding: 11px 12px; background: #dbe2e9; color: #3d4b59; }
+  .statut p { margin: 0; padding: 8px 12px 10px; font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; }
+  .statut small { display: block; font-size: 13px; color: #5b6b7b; margin-top: 3px; }
+  .statut.Vert { background: #e6f3e7; } .statut.Vert b { background: #2e7d32; color: #fff; }
+  .statut.Jaune { background: #fff5d6; } .statut.Jaune b { background: #f2b600; color: #1c2733; }
+  .statut.Rouge { background: #fbe3e3; } .statut.Rouge b { background: #c62828; color: #fff; }
+  .pastille { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%;
+              font-size: 12px; font-weight: bold; line-height: 1; border: 2px solid #98a4b0; background: #fff; color: #fff; }
+  .pastille.Vert { background: #2e7d32; border-color: #2e7d32; }
+  .pastille.Jaune { background: #f2b600; border-color: #f2b600; color: #1c2733; }
+  .pastille.Rouge { background: #c62828; border-color: #c62828; }
+  .statut b .pastille { border-color: #fff; }
+  .choixStatut { display: grid; gap: 8px; margin: 0 0 14px; }
+  .choixStatut button { display: flex; align-items: center; gap: 10px; width: 100%; font: inherit; text-align: left; min-height: 50px; padding: 8px 12px;
+                        border: 1px solid #b8c4d0; border-radius: 8px; background: #fff; color: #1c2733; }
+  .choixStatut button.choisi { border: 2px solid #1e4f77; background: #e3edf6; font-weight: bold; }
+  .sousForm { border: 1px solid #d5dde6; border-radius: 8px; padding: 12px; margin: 0 0 14px; }
+  .etatBloc { margin: 0 0 16px; }
+  .etatBloc h2 { margin: 0 0 4px; }
+  .place { display: flex; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid #d5dde6; font-size: 15px; }
+  .place span:first-child { flex: 1; color: #5b6b7b; }
+  .place .manque { color: #8a5a00; font-weight: bold; }
+  .lienNum { font: inherit; font-weight: bold; min-height: 44px; padding: 0 2px; border: 0; background: none; color: #1e4f77; text-decoration: underline; }
+  .entretien { background: #e3edf6; border-radius: 8px; padding: 10px 12px; font-size: 15px; margin: 0 0 16px; }
+  .posteHeures { display: block; font-size: 13px; font-weight: normal; color: #5b6b7b; }
+  .aide { font-size: 13px; color: #5b6b7b; margin: -8px 0 14px; }
+  .legende { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: #5b6b7b; margin: 0 0 10px; }
+  .legende span { display: inline-flex; align-items: center; gap: 5px; }
+  .piste { border-top: 1px solid #d5dde6; }
+  .pisteTete { display: flex; align-items: center; gap: 8px; }
+  .pisteTete .ouvrir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font: inherit; text-align: left; min-height: 52px; padding: 0; border: 0; background: none; color: #1c2733; }
+  .pisteTete .nom { flex: 1; min-width: 0; font-weight: bold; }
+  .pisteTete .nb { font-size: 14px; color: #5b6b7b; white-space: nowrap; }
+  .pisteTete .nb.actif { color: #1e4f77; font-weight: bold; }
+  .pisteTete .tout { font: inherit; font-size: 14px; min-height: 44px; min-width: 72px; border: 1px solid #b8c4d0; border-radius: 8px; background: #fff; color: #1e4f77; }
+  .chevron { display: inline-block; width: 14px; color: #5b6b7b; }
+  .regards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 2px 0 14px; }
+  .regard { display: flex; min-width: 0; border: 1px solid #b8c4d0; border-radius: 8px; background: #fff; overflow: hidden; }
+  .regard.large { grid-column: 1 / -1; }
+  .regard.choisi { border-color: #1e4f77; background: #1e4f77; }
+  .regard button { font: inherit; min-height: 48px; border: 0; background: none; color: #1c2733; }
+  .regard.choisi button { color: #fff; }
+  .regard .cocher { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 0 8px 0 10px; text-align: left; font-weight: bold; }
+  .regard .cocher .num { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .regard .plus { flex: none; width: 40px; border-left: 1px solid #d5dde6; font-size: 18px; }
+  .regard.remarque .plus { font-weight: bold; }
+  .regard.choisi .pastille { border-color: #fff; }
+  .regard.choisi .pastille:not(.Vert):not(.Jaune):not(.Rouge) { background: transparent; border-color: #9fb9ce; }
+  .detail { grid-column: 1 / -1; border: 1px solid #1e4f77; border-radius: 8px; padding: 12px; }
+  .detail .titre { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+  .bilanProd { background: #eef2f6; border-radius: 8px; padding: 10px 12px; font-size: 15px; margin: 0 0 14px; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #7fb0d8; outline-offset: 1px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -81,18 +135,23 @@
     <p class="erreur" id="errAccueil"></p>
     <button class="principal" id="btnListes">Ouvrir cet équipement</button>
     <hr>
+    <button class="secondaire" id="btnProd" style="margin: 0 0 10px;" hidden>Production</button>
     <button class="secondaire" id="btnHors" style="margin-top: 0;">Activité hors équipement</button>
   </section>
 
   <section id="secForm" class="carte" hidden>
+    <button class="lien retour" id="btnRetourProd" hidden>← Retour à la production</button>
     <div class="logosEq" id="logoSite" hidden></div>
     <p class="numero" id="titre"></p>
+    <div id="etatStatut" hidden></div>
     <div class="infos" id="infos">
       <div><span>Site</span><span id="site"></span></div>
       <div><span>Catégorie</span><span id="categorie"></span></div>
       <div id="ligneModele"><span>Modèle</span><span id="modele"></span></div>
       <div id="lignePiste"><span>Piste</span><span id="piste"></span></div>
     </div>
+    <div class="etatBloc" id="etatLieu" hidden></div>
+    <p class="entretien" id="etatEntretien" hidden></p>
     <div id="blocSiteHors" hidden>
       <label for="siteHors">Site (facultatif)</label>
       <select id="siteHors"></select>
@@ -121,12 +180,53 @@
     <p class="erreur" id="errForm"></p>
     <button class="principal" id="btnEnregistrer">Enregistrer</button>
     <p class="note">Date et heure ajoutées automatiquement.</p>
+    <div id="blocProductions" hidden>
+      <h2>Dernières productions</h2>
+      <div id="productions"></div>
+    </div>
     <div id="blocHisto" hidden>
       <h2 id="titreHisto">Dernières interventions</h2>
       <div id="histo"></div>
       <button class="lien" id="btnFiche">Voir toute la fiche</button>
     </div>
     <button class="lien" id="btnChanger">Changer d'équipement</button>
+  </section>
+
+  <section id="secProd" class="carte" hidden>
+    <button class="lien retour" id="btnProdAccueil">← Retour à l'accueil</button>
+    <p class="numero">Production</p>
+    <p class="note" id="prodReprise" style="text-align: left; margin: 0 0 12px;" hidden>Saisie non enregistrée reprise.
+      <button class="lienNum" id="btnProdVider" style="font-weight: normal;">Repartir de zéro</button></p>
+    <label for="prodSite">Site</label>
+    <select id="prodSite"></select>
+    <p class="note" id="prodCharge" hidden>Chargement des regards…</p>
+    <div id="prodSuite" hidden>
+      <span class="libelle">Poste</span>
+      <div class="choix" id="prodPostes"></div>
+      <div id="prodCorps" hidden>
+        <label for="prodDate">Date du poste</label>
+        <input id="prodDate" type="date">
+        <p class="aide" id="prodJour"></p>
+        <label for="prodTechnicien">Technicien</label>
+        <select id="prodTechnicien"></select>
+        <span class="libelle">Avec (facultatif)</span>
+        <div class="choix" id="prodAvec"></div>
+        <span class="libelle" style="margin-bottom: 2px;">Regards en production</span>
+        <p class="aide" style="margin: 0 0 8px;">Toucher un regard pour le cocher, ⋯ pour son statut, son contenu ou une remarque.</p>
+        <div class="legende" id="prodLegende"></div>
+        <div id="prodPistes" style="margin: 0 0 14px; border-bottom: 1px solid #d5dde6;"></div>
+        <p class="bilanProd" id="prodBilan"></p>
+        <label for="prodDuree" id="prodDureeLibelle">Temps passé (heures)</label>
+        <div class="choix serre" id="prodDurees"></div>
+        <input id="prodDuree" type="number" inputmode="decimal" step="0.25" min="0.1" max="12" placeholder="Autre durée, en heures">
+        <label for="prodCommentaire">Commentaire du poste</label>
+        <textarea id="prodCommentaire" rows="3" placeholder="Consignes pour l'équipe suivante…"></textarea>
+        <p class="erreur" id="errProd"></p>
+        <button class="principal" id="btnProdEnregistrer">Enregistrer la production</button>
+      </div>
+      <button class="lien" id="btnProdVue" hidden>Voir la production du jour</button>
+    </div>
+    <p class="erreur" id="errProdSite"></p>
   </section>
 
   <section id="secEntretien" class="carte" hidden>
@@ -150,6 +250,7 @@
   <section id="secFiche" class="carte" hidden>
     <div class="logosEq" id="ficheLogo" hidden></div>
     <p class="numero" id="ficheNumero"></p>
+    <div id="ficheStatut" hidden></div>
     <div class="infos" id="ficheInfos">
       <div><span>Site</span><span id="ficheSite"></span></div>
       <div><span>Catégorie</span><span id="ficheCategorie"></span></div>
@@ -166,6 +267,8 @@
     <p id="resume"></p>
     <p id="okRapport" hidden><a id="lienRapport" target="_blank" rel="noopener">Ouvrir le rapport PDF</a></p>
     <p class="erreur" id="okAlerte"></p>
+    <button class="secondaire" id="btnOkProd" hidden>Retour à la production</button>
+    <button class="secondaire" id="btnOkVue" hidden>Voir la production du jour</button>
     <button class="secondaire" id="btnMeme">Autre saisie identique</button>
     <button class="secondaire" id="btnAutre">Autre équipement ou activité</button>
   </section>
@@ -208,17 +311,28 @@
     return j.resultat;
   }
 
+  // Saisies gardées sur le téléphone sans réseau, puis envoyées automatiquement
+  const DIFFERABLES = ['enregistrer', 'changerStatut', 'enregistrerProduction'];
+
   async function executer(fn, args) {
-    if (fn === 'enregistrer') { args[1].idPwa = p_id(); args[1].horodatage = new Date().toISOString(); }
+    if (DIFFERABLES.indexOf(fn) !== -1) { args[1].idPwa = p_id(); args[1].horodatage = new Date().toISOString(); }
     try {
       const res = await appel(fn, args);
       if (fn === 'chargerDonnees' && res.equipements && res.equipements.length) p_set('accueil', res);
+      if (fn === 'chargerProduction' && res.site) p_set('prod:' + res.site, res);
       return res;
     } catch (e) {
       if (!e.reseau) throw e;
-      if (fn === 'enregistrer') {
-        const file = p_get('file', []); file.push(args[1]); p_set('file', file);
+      if (DIFFERABLES.indexOf(fn) !== -1) {
+        const file = p_get('file', []);
+        file.push(fn === 'enregistrer' ? args[1] : { fn: fn, saisie: args[1] });
+        p_set('file', file);
         return { lignes: 0, enAttente: true };
+      }
+      if (fn === 'chargerProduction') {
+        const garde = p_get('prod:' + (args[1] || {}).site, null);
+        if (garde) return Object.assign({}, garde, { horsLigne: true });
+        throw new Error('Hors ligne : ouvrir la production une première fois avec du réseau.');
       }
       if (fn === 'chargerDonnees') {
         const c = p_get('accueil', null);
@@ -226,7 +340,7 @@
         const cle = String(args[1] || '').toUpperCase().replace(/\s+/g, '');
         const eq = cle ? c.equipements.find(x => x.numero.toUpperCase() === cle) || null : null;
         return Object.assign({}, c, { equipement: eq, equipements: eq ? [] : c.equipements,
-          historique: [], total: 0, logosEquipement: [], points: [] });
+          historique: [], total: 0, logosEquipement: [], points: [], etat: null, productions: [] });
       }
       throw new Error('Pas de réseau : cette action nécessite une connexion.');
     }
@@ -251,7 +365,8 @@
     try {
       const file = p_get('file', []);
       while (file.length) {
-        try { await appel('enregistrer', [code, file[0]]); }
+        const s = file[0];
+        try { await (s && s.fn && s.saisie ? appel(s.fn, [code, s.saisie]) : appel('enregistrer', [code, s])); }
         catch (e) {
           if (e.reseau || String(e.message).indexOf('CODE') !== -1) break;
           p_set('rejets', p_get('rejets', []).concat([file[0]]));   // refusée par le serveur : mise de côté
@@ -266,7 +381,7 @@
   }
 
   /* ===== Application (reprise de la page de saisie) ===== */
-  const SECTIONS = ['secCode', 'secCharge', 'secAccueil', 'secForm', 'secEntretien', 'secFiche', 'secOk'];
+  const SECTIONS = ['secCode', 'secCharge', 'secAccueil', 'secForm', 'secProd', 'secEntretien', 'secFiche', 'secOk'];
   const DUREES = [0.25, 0.5, 1, 2];
 
   let numeroCourant = NUMERO_SCANNE;
@@ -289,7 +404,7 @@
   function nomVue() {
     if (vueCourante === 'secForm') return modeHors ? 'Saisie hors équipement' : 'Saisie';
     if (vueCourante === 'secFiche' && modeHors) return 'Historique hors équipement';
-    return { secAccueil: 'Accueil', secEntretien: 'Entretien annuel',
+    return { secAccueil: 'Accueil', secEntretien: 'Entretien annuel', secProd: 'Production',
              secFiche: 'Fiche équipement', secOk: 'Confirmation' }[vueCourante] || vueCourante;
   }
   function lire(cle) { try { return localStorage.getItem(cle) || ''; } catch (e) { return ''; } }
@@ -345,6 +460,7 @@
       }
       el('btnEnregistrer').disabled = false;
       el('btnEnregistrerEntretien').disabled = false;
+      el('btnProdEnregistrer').disabled = false;
       el(cible).textContent = message;
       montrer(section);
     };
@@ -378,6 +494,7 @@
     el('errAccueil').textContent = message || '';
     remplirSelect(el('lSite'), uniques(donnees.equipements.map(e => e.site)), 'Site…');
     majListes('site');
+    el('btnProd').hidden = !serveurRecent();
     montrer('secAccueil');
   }
   function filtres(jusqua) {
@@ -418,6 +535,8 @@
     numeroCourant = el('lNumero').value; charger();
   };
   el('btnHors').onclick = function () { equipement = null; modeHors = true; afficherFormulaire(); };
+  /* Statuts, affectations et production : affichés seulement si le script de l'onglet de suivi les gère */
+  function serveurRecent() { return !!donnees && donnees.version >= 2; }
 
   /* ---------- Scan QR intégré (Chrome Android) ---------- */
   let p_flux, p_boucle;
@@ -469,7 +588,9 @@
     afficherAvec();
     typeChoisi = '';
     el('libelleType').textContent = modeHors ? 'Activité' : 'Type d\'action';
-    boutons(el('types'), modeHors ? donnees.activites : donnees.types, false, function (choix) {
+    // La production a sa propre page dès que le script la gère
+    const activites = donnees.activites.filter(a => !(serveurRecent() && a === 'Production'));
+    boutons(el('types'), modeHors ? activites : donnees.types, false, function (choix) {
       typeChoisi = choix[0] || '';
       el('errForm').textContent = '';
       majPetit();
@@ -484,6 +605,8 @@
     } else {
       afficherHisto(donnees.historique, donnees.total);
     }
+    afficherEtat();
+    el('btnRetourProd').hidden = !depuisProd || modeHors;
     el('btnChanger').textContent = modeHors ? 'Retour à l\'accueil' : 'Changer d\'équipement';
     el('commentaire').value = '';
     el('errForm').textContent = '';
@@ -555,6 +678,9 @@
     el('okRapport').hidden = !rapport;
     el('lienRapport').href = rapport || '#';
     el('okAlerte').textContent = alerte || '';
+    el('btnOkProd').hidden = !depuisProd;
+    el('btnOkVue').hidden = true;
+    el('btnMeme').hidden = false;
     montrer('secOk');
   }
 
@@ -564,7 +690,7 @@
     if (!technicien) { annulerTypeEntretien(); el('errForm').textContent = 'Choisir d\'abord le technicien.'; return; }
     el('entNumero').textContent = equipement.numero;
     afficherLogos('entLogo', donnees.logosEquipement);
-    el('entQui').textContent = ['Entretien annuel', equipement.modele, [technicien].concat(avecChoisis).join(' + ')].filter(String).join(' · ');
+    el('entQui').textContent = [donnees.typeEntretien, equipement.modele, [technicien].concat(avecChoisis).join(' + ')].filter(String).join(' · ');
     const zone = el('entPoints');
     zone.innerHTML = '';
     etatPoints = donnees.points.map(point => {
@@ -612,7 +738,7 @@
     google.script.run
       .withSuccessHandler(function (r) {
         el('errEntretien').textContent = '';
-        confirmer([equipement.numero, 'Entretien annuel', r.bilan, texteDuree(duree), [technicien].concat(avecChoisis).join(' + ')].join(' · '), r.rapport, r.alerte);
+        confirmer([equipement.numero, donnees.typeEntretien, r.bilan, texteDuree(duree), [technicien].concat(avecChoisis).join(' + ')].join(' · '), r.rapport, r.alerte);
       })
       .withFailureHandler(surErreur('errEntretien', 'secEntretien'))
       .enregistrerEntretien(lire('codeEquipe'), {
@@ -680,6 +806,7 @@
     montrer('secCharge');
     chargerHistoHors(function () {
       el('ficheNumero').textContent = 'Hors équipement';
+      el('ficheStatut').hidden = true;
       afficherLogos('ficheLogo', []);
       el('ficheInfos').hidden = true;
       const nb = horsInterventions.length;
@@ -697,6 +824,8 @@
     google.script.run
       .withSuccessHandler(function (f) {
         el('ficheNumero').textContent = f.equipement.numero;
+        el('ficheStatut').hidden = !f.etat;
+        if (f.etat) { el('ficheStatut').innerHTML = ''; el('ficheStatut').appendChild(bandeauStatut(f.etat)); }
         el('ficheInfos').hidden = false;
         el('btnRetour').textContent = 'Saisir une intervention';
         afficherLogos('ficheLogo', f.logosEquipement);
@@ -717,8 +846,639 @@
       .chargerFiche(lire('codeEquipe'), equipement.numero);
   }
 
+  /* ---------- Statut d'un équipement ---------- */
+  const STATUTS = { Vert: 'Bon pour utilisation', Jaune: 'Utilisable, entretien nécessaire', Rouge: 'Non utilisable en l\'état' };
+  const SIGNES = { Vert: '✓', Jaune: '!', Rouge: '✕' };
+  let depuisProd = false;   // page d'un regard ouverte depuis la production
+
+  function creer(balise, classe, texte) {
+    const e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    if (balise === 'button') e.type = 'button';
+    return e;
+  }
+  function pastille(statut) {
+    const p = creer('span', 'pastille ' + (statut || ''), SIGNES[statut] || '');
+    p.setAttribute('role', 'img');
+    p.setAttribute('aria-label', STATUTS[statut] || 'Statut non renseigné');
+    return p;
+  }
+  function bandeauStatut(etat) {
+    const zone = creer('div', 'statut ' + (etat.statut || ''));
+    const titre = creer('b');
+    titre.appendChild(pastille(etat.statut));
+    titre.appendChild(document.createTextNode(STATUTS[etat.statut] || 'Statut non renseigné'));
+    zone.appendChild(titre);
+    if (etat.note || etat.par) {
+      const p = creer('p', '', etat.note);
+      p.appendChild(creer('small', '', [etat.par, etat.le].filter(String).join(' · ')));
+      zone.appendChild(p);
+    }
+    return zone;
+  }
+  /** Liste des techniciens, celui du téléphone présélectionné. */
+  function selectTechnicien(liste) {
+    const s = creer('select');
+    s.setAttribute('aria-label', 'Technicien');
+    remplirSelect(s, liste, 'Technicien…');
+    const memorise = lire('technicien');
+    if (liste.indexOf(memorise) !== -1) s.value = memorise;
+    return s;
+  }
+  function erreurLocale(zone, bouton) {
+    return function (err) {
+      const message = (err && err.message) || String(err);
+      if (message.indexOf('CODE') !== -1) { surErreur('errAccueil', 'secAccueil')(err); return; }
+      bouton.disabled = false;
+      zone.textContent = message;
+    };
+  }
+
+  /** Bandeau + bouton « Changer le statut » + formulaire (statut et note obligatoires, sans durée). */
+  function rendreStatut(zone, numero, etat, techniciens, surChange) {
+    zone.innerHTML = '';
+    zone.appendChild(bandeauStatut(etat));
+    const ouvrir = creer('button', 'secondaire', etat.statut ? 'Changer le statut' : 'Renseigner le statut');
+    ouvrir.style.margin = '0 0 14px';
+    zone.appendChild(ouvrir);
+    ouvrir.onclick = function () {
+      ouvrir.hidden = true;
+      let choisi = '';
+      const form = creer('div', 'sousForm');
+      const choix = creer('div', 'choixStatut');
+      Object.keys(STATUTS).forEach(k => {
+        const b = creer('button');
+        b.appendChild(pastille(k));
+        b.appendChild(document.createTextNode(STATUTS[k]));
+        b.onclick = function () {
+          choisi = k;
+          Array.prototype.forEach.call(choix.children, c => c.classList.toggle('choisi', c === b));
+        };
+        choix.appendChild(b);
+      });
+      const note = creer('textarea');
+      note.rows = 2; note.placeholder = 'Note (obligatoire)'; note.setAttribute('aria-label', 'Note');
+      const qui = selectTechnicien(techniciens);
+      const erreur = creer('p', 'erreur');
+      const ok = creer('button', 'principal', 'Enregistrer le statut');
+      const annuler = creer('button', 'secondaire', 'Annuler');
+      [choix, note, qui, erreur, ok, annuler].forEach(x => form.appendChild(x));
+      zone.appendChild(form);
+      annuler.onclick = function () { form.remove(); ouvrir.hidden = false; };
+      ok.onclick = function () {
+        if (!choisi) { erreur.textContent = 'Choisir un statut.'; return; }
+        if (!note.value.trim()) { erreur.textContent = 'Écrire une note.'; return; }
+        if (!qui.value) { erreur.textContent = 'Choisir le technicien.'; return; }
+        ecrire('technicien', qui.value);
+        ok.disabled = true; erreur.textContent = '';
+        google.script.run
+          .withSuccessHandler(function (r) {
+            const nouveau = r && r.etat ? r.etat
+              : Object.assign({}, etat, { statut: choisi, note: note.value.trim(), par: qui.value,
+                  le: r && r.enAttente ? 'en attente de réseau, envoi automatique' : '' });
+            surChange(nouveau);
+          })
+          .withFailureHandler(erreurLocale(erreur, ok))
+          .changerStatut(lire('codeEquipe'), { numero: numero, statut: choisi, note: note.value.trim(), technicien: qui.value });
+      };
+    };
+  }
+
+  /* ---------- Page d'un équipement : statut, affectation, entretien de l'année ---------- */
+  function afficherEtat() {
+    const etat = modeHors ? null : donnees.etat;
+    ['etatStatut', 'etatLieu', 'etatEntretien', 'blocProductions'].forEach(id => { el(id).hidden = true; });
+    if (!modeHors && donnees.alerteStatut) {
+      el('etatEntretien').textContent = 'Statut indisponible : ' + donnees.alerteStatut;
+      el('etatEntretien').hidden = false;
+    }
+    if (!etat) return;
+    const change = function (nouveau) { donnees.etat = nouveau; afficherEtat(); };
+
+    rendreStatut(el('etatStatut'), equipement.numero, etat, donnees.techniciens, change);
+    el('etatStatut').hidden = false;
+
+    const lieu = el('etatLieu');
+    lieu.innerHTML = '';
+    if (etat.regard) { rendreContenu(lieu, etat, change); lieu.hidden = false; }
+    else if (etat.mobile || etat.affecte) { rendreAffectation(lieu, etat, change); lieu.hidden = false; }
+
+    if (etat.entretien) {
+      const e = etat.entretien, p = el('etatEntretien');
+      p.textContent = 'Entretien annuel ' + e.annee + ' : fait le ' + e.le + (e.par ? ' par ' + e.par : '') + (e.bilan ? ' · ' + e.bilan : '');
+      if (/^https:/.test(e.rapport)) {
+        const a = creer('a', '', 'Rapport PDF');
+        a.href = e.rapport; a.target = '_blank'; a.rel = 'noopener';
+        p.appendChild(document.createTextNode(' · ')); p.appendChild(a);
+      }
+      p.hidden = false;
+    }
+    const liste = donnees.productions || [];
+    el('productions').innerHTML = '';
+    liste.forEach(x => {
+      const div = creer('div', 'histo');
+      div.appendChild(creer('b', '', x.date + ' · ' + x.poste + (x.produit ? '' : ' · pas en production')));
+      div.appendChild(document.createTextNode(x.remarque));
+      el('productions').appendChild(div);
+    });
+    el('blocProductions').hidden = !liste.length;
+  }
+
+  function lienEquipement(numero) {
+    const b = creer('button', 'lienNum', numero);
+    b.onclick = function () { numeroCourant = numero; charger(); };
+    return b;
+  }
+  /** « Enneigeurs BP » → « Enneigeur BP » */
+  function auSingulier(categorie) { return categorie.replace(/s(?=$|[ /])/g, ''); }
+
+  /** Équipement mobile : regard ou atelier où il se trouve, et choix d'un nouveau lieu. */
+  function rendreAffectation(zone, etat, change) {
+    const ligne = creer('div', 'place');
+    ligne.appendChild(creer('span', '', 'Affecté à'));
+    if (!etat.affecte) ligne.appendChild(creer('span', 'manque', 'Non affecté'));
+    else if (etat.dansRegard) ligne.appendChild(lienEquipement(etat.affecte));
+    else ligne.appendChild(creer('b', '', etat.affecte));
+    zone.appendChild(ligne);
+    if (etat.affectePar) zone.appendChild(creer('p', 'aide', 'Depuis le ' + etat.affecteLe + ' par ' + etat.affectePar)).style.margin = '0 0 8px';
+    if (!etat.mobile) return;
+
+    const ouvrir = creer('button', 'secondaire', 'Affectation');
+    ouvrir.style.marginTop = '0';
+    zone.appendChild(ouvrir);
+    ouvrir.onclick = function () {
+      ouvrir.hidden = true;
+      const form = creer('div', 'sousForm');
+      const ou = creer('select');
+      ou.setAttribute('aria-label', 'Nouveau lieu');
+      const option = (parent, valeur, texte) => { const o = creer('option', '', texte); o.value = valeur; parent.appendChild(o); };
+      const groupe = nom => { const g = creer('optgroup'); g.label = nom; ou.appendChild(g); return g; };
+      option(ou, '?', 'Affecter à…');
+      if (etat.affecte) option(ou, '', 'Non affecté');
+      if (etat.ateliers.length) { const g = groupe('Ateliers'); etat.ateliers.forEach(a => option(g, a, a)); }
+      uniques(etat.destinations.map(d => d.piste || 'Sans piste')).forEach(piste => {
+        const g = groupe(piste);
+        etat.destinations.filter(d => (d.piste || 'Sans piste') === piste)
+          .forEach(d => option(g, d.numero, d.numero + (d.remplace ? ' (contient ' + d.remplace + ')' : '')));
+      });
+      const alerte = creer('p', 'aide');
+      const qui = selectTechnicien(donnees.techniciens);
+      const erreur = creer('p', 'erreur');
+      const ok = creer('button', 'principal', 'Enregistrer l\'affectation');
+      const annuler = creer('button', 'secondaire', 'Annuler');
+      [ou, alerte, qui, erreur, ok, annuler].forEach(x => form.appendChild(x));
+      zone.appendChild(form);
+      const remplace = () => (etat.destinations.find(d => d.numero === ou.value) || {}).remplace || '';
+      ou.onchange = function () {
+        alerte.textContent = remplace() ? remplace() + ' s\'y trouve déjà : il passera en « non affecté ».' : '';
+      };
+      annuler.onclick = function () { form.remove(); ouvrir.hidden = false; };
+      ok.onclick = function () {
+        if (ou.value === '?') { erreur.textContent = 'Choisir un regard ou un atelier.'; return; }
+        if (!qui.value) { erreur.textContent = 'Choisir le technicien.'; return; }
+        ecrire('technicien', qui.value);
+        ok.disabled = true; erreur.textContent = '';
+        google.script.run.withSuccessHandler(r => change(r.etat)).withFailureHandler(erreurLocale(erreur, ok))
+          .affecterEquipement(lire('codeEquipe'), { numero: equipement.numero, vers: ou.value, technicien: qui.value, remplacer: !!remplace() });
+      };
+    };
+  }
+
+  /** Regard : équipements présents ou manquants, et choix de tout le contenu en une fois. */
+  function rendreContenu(zone, etat, change) {
+    zone.appendChild(creer('h2', '', 'Contenu du regard'));
+    if (!etat.places.length && !etat.enPlus.length) {
+      zone.appendChild(creer('p', 'aide', equipement.modele ? 'Aucun contenu prévu pour le modèle ' + equipement.modele + '.'
+        : 'Modèle du regard non renseigné : contenu inconnu.')).style.margin = '0';
+      return;
+    }
+    const montrerPlace = function (libelle, present) {
+      const l = creer('div', 'place');
+      l.appendChild(creer('span', '', libelle));
+      if (present) { l.appendChild(pastille(present.statut)); l.appendChild(lienEquipement(present.numero)); }
+      else l.appendChild(creer('span', 'manque', 'à renseigner'));
+      zone.appendChild(l);
+    };
+    etat.places.forEach(p => montrerPlace(auSingulier(p.categorie), p.present));
+    etat.enPlus.forEach(p => montrerPlace(auSingulier(p.categorie) + ' (non prévu)', p));
+    if (!etat.places.length) return;
+
+    const ouvrir = creer('button', 'secondaire', 'Affectation');
+    zone.appendChild(ouvrir);
+    ouvrir.onclick = function () {
+      ouvrir.hidden = true;
+      const form = creer('div', 'sousForm');
+      const alerte = creer('p', 'aide');
+      const selects = etat.places.map(p => {
+        const actuel = p.present ? p.present.numero : '';
+        const id = 'place' + Math.random().toString(36).slice(2);
+        const libelle = creer('label', '', auSingulier(p.categorie));
+        libelle.htmlFor = id;
+        const s = creer('select');
+        s.id = id;
+        const option = (parent, valeur, texte) => { const o = creer('option', '', texte); o.value = valeur; parent.appendChild(o); };
+        option(s, '', 'Aucun');
+        const liste = etat.options[p.categorie] || [];
+        const ici = o => o.numero === actuel;
+        [['Dans ce regard', ici],
+         ['Non affectés', o => !ici(o) && !o.lieu],
+         ['Affectés ailleurs', o => !ici(o) && o.lieu]].forEach(g => {
+          const siens = liste.filter(g[1]);
+          if (!siens.length) return;
+          const og = creer('optgroup'); og.label = g[0]; s.appendChild(og);
+          siens.forEach(o => option(og, o.numero, o.numero + (ici(o) || !o.lieu ? '' : ' (' + o.lieu + ')')));
+        });
+        s.value = actuel;
+        s.onchange = majAlerte;
+        form.appendChild(libelle); form.appendChild(s);
+        return { select: s, liste: liste, actuel: actuel };
+      });
+      function majAlerte() {
+        alerte.textContent = selects.map(x => {
+          const textes = [];
+          const o = x.liste.find(y => y.numero === x.select.value);
+          if (o && o.numero !== x.actuel && o.lieu) textes.push(o.numero + ' quittera ' + o.lieu + '.');
+          if (x.actuel && x.select.value !== x.actuel) textes.push(x.actuel + ' passera en « non affecté ».');
+          return textes.join(' ');
+        }).filter(String).join(' ');
+      }
+      const qui = selectTechnicien(donnees.techniciens);
+      const erreur = creer('p', 'erreur');
+      const ok = creer('button', 'principal', 'Enregistrer l\'affectation');
+      const annuler = creer('button', 'secondaire', 'Annuler');
+      [alerte, qui, erreur, ok, annuler].forEach(x => form.appendChild(x));
+      zone.appendChild(form);
+      annuler.onclick = function () { form.remove(); ouvrir.hidden = false; };
+      ok.onclick = function () {
+        if (!qui.value) { erreur.textContent = 'Choisir le technicien.'; return; }
+        ecrire('technicien', qui.value);
+        ok.disabled = true; erreur.textContent = '';
+        google.script.run.withSuccessHandler(r => change(r.etat)).withFailureHandler(erreurLocale(erreur, ok))
+          .affecterRegard(lire('codeEquipe'), { regard: equipement.numero, numeros: selects.map(x => x.select.value), technicien: qui.value });
+      };
+    };
+  }
+
+  /* ---------- Production ---------- */
+  const DUREES_PROD = [4, 7, 8, 9];
+  const VUES_PROD = { AGM: 'prodagm/' };          // page web de la journée, par site
+  const BROUILLON_H = 18;                         // une saisie non enregistrée est reprise pendant 18 h
+  let prod = null;        // saisie en cours : { site, poste, date, technicien, avec, modifs, duree, commentaire }
+  let prodInfos = null;   // réponse du script : regards, statuts, postes, techniciens, postes déjà saisis
+  let prodOuvertes = {}, prodDetail = '', prodRevenir = false, jetonProd = 0;
+
+  const prodVierge = site => ({ site: site || '', poste: '', date: '', technicien: lire('technicien'), avec: [], modifs: {}, duree: '', commentaire: '' });
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const court = numero => numero.replace(/^[^-]*-/, '');
+  function minutes(h) { const m = /^(\d{1,2})\s*[h:]\s*(\d{0,2})/i.exec(h || ''); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : null; }
+  /** Dernier début possible du poste : à 1 h du matin, le soir pisteur est celui de la veille. */
+  function jourDuPoste(poste) {
+    const d = new Date(), debut = minutes(poste.debut);
+    if (debut !== null && d.getHours() * 60 + d.getMinutes() + 60 < debut) d.setDate(d.getDate() - 1);
+    return iso(d);
+  }
+  function garderBrouillon() {
+    if (prod) p_set('brouillonProd', Object.assign({ t: Date.now() }, prod));
+  }
+  function saisiePoste() {
+    return (prodInfos && prodInfos.saisies[prod.date + '|' + prod.poste]) || { regards: {}, equipe: {} };
+  }
+  /** État d'un regard pour ce poste : ce qui est déjà enregistré, corrigé par la saisie en cours. */
+  function regardProd(numero) {
+    return prod.modifs[numero] || saisiePoste().regards[numero] || { produit: false, remarque: '' };
+  }
+  function modifierRegard(numero, champs) {
+    const nouveau = Object.assign({ produit: false, remarque: '' }, regardProd(numero), champs);
+    const ref = saisiePoste().regards[numero] || { produit: false, remarque: '' };
+    if (nouveau.produit === ref.produit && nouveau.remarque === ref.remarque) delete prod.modifs[numero];
+    else prod.modifs[numero] = { produit: nouveau.produit, remarque: nouveau.remarque };
+    garderBrouillon();
+  }
+
+  el('btnProd').onclick = function () {
+    const b = p_get('brouillonProd', null);
+    const reprise = b && Date.now() - b.t < BROUILLON_H * 3600000 && (Object.keys(b.modifs || {}).length || b.commentaire);
+    prod = reprise ? b : prodVierge(lire('prodSite'));
+    el('prodReprise').hidden = !reprise;
+    prodOuvertes = {}; prodDetail = ''; prodInfos = null;
+    remplirSelect(el('prodSite'), donnees.sites, 'Choisir le site…');
+    if (donnees.sites.indexOf(prod.site) === -1) prod.site = '';
+    el('prodSite').value = prod.site;
+    montrer('secProd');
+    chargerProd();
+  };
+  el('btnProdVider').onclick = function () {
+    prod = prodVierge(prod.site); oublier('brouillonProd');
+    el('prodReprise').hidden = true; prodDetail = '';
+    rendreProd();
+  };
+  el('prodSite').onchange = function () {
+    prod = Object.assign(prodVierge(el('prodSite').value), { technicien: prod.technicien, avec: prod.avec });
+    ecrire('prodSite', prod.site);
+    oublier('brouillonProd');
+    el('prodReprise').hidden = true;
+    prodInfos = null; prodOuvertes = {}; prodDetail = '';
+    chargerProd();
+  };
+
+  function chargerProd(date) {
+    const jeton = ++jetonProd;
+    el('errProdSite').textContent = '';
+    if (!prod.site) { el('prodSuite').hidden = true; el('prodCharge').hidden = true; return; }
+    if (!prodInfos) el('prodSuite').hidden = true;
+    el('prodCharge').hidden = !!prodInfos;
+    google.script.run
+      .withSuccessHandler(function (r) {
+        if (jeton !== jetonProd) return;
+        prodInfos = r;
+        el('prodCharge').hidden = true;
+        rendreProd();
+      })
+      .withFailureHandler(function (err) {
+        if (jeton !== jetonProd) return;
+        el('prodCharge').hidden = true;
+        const message = (err && err.message) || String(err);
+        if (message.indexOf('CODE') !== -1) surErreur('errAccueil', 'secAccueil')(err);
+        else el('errProdSite').textContent = message;
+      })
+      .chargerProduction(lire('codeEquipe'), { site: prod.site, date: date || prod.date });
+  }
+
+  function rendreProd() {
+    const i = prodInfos;
+    el('prodSuite').hidden = false;
+    el('btnProdVue').hidden = !VUES_PROD[prod.site];
+    boutons(el('prodPostes'), i.postes.map(p => p.nom), false, function (choix) {
+      prod.poste = choix[0] || '';
+      const poste = i.postes.find(p => p.nom === prod.poste);
+      if (poste) prod.date = jourDuPoste(poste);
+      garderBrouillon();
+      rendreCorps();
+    });
+    Array.prototype.forEach.call(el('prodPostes').children, function (b, n) {
+      const p = i.postes[n];
+      if (p.debut) b.appendChild(creer('span', 'posteHeures', p.debut + ' à ' + p.fin));
+      b.classList.toggle('choisi', p.nom === prod.poste);
+    });
+    if (!i.postes.some(p => p.nom === prod.poste)) prod.poste = '';
+
+    remplirSelect(el('prodTechnicien'), i.techniciens, 'Choisir…');
+    if (i.techniciens.indexOf(prod.technicien) === -1) prod.technicien = '';
+    el('prodTechnicien').value = prod.technicien;
+    rendreAvecProd();
+    el('prodDuree').value = prod.duree;
+    boutonsDureeProd();
+    el('prodCommentaire').value = prod.commentaire;
+    const legende = el('prodLegende');
+    legende.innerHTML = '';
+    legende.hidden = !i.suivi;
+    [['Vert', 'bon'], ['Jaune', 'entretien nécessaire'], ['Rouge', 'non utilisable'], ['', 'non renseigné']].forEach(x => {
+      const s = creer('span'); s.appendChild(pastille(x[0])); s.appendChild(document.createTextNode(x[1])); legende.appendChild(s);
+    });
+    rendreCorps();
+  }
+  function boutonsDureeProd() {
+    const zone = el('prodDurees'), champ = el('prodDuree');
+    const accorder = function () {
+      Array.prototype.forEach.call(zone.children, c => c.classList.toggle('choisi', Number(c.dataset.valeur) === Number(champ.value)));
+      prod.duree = champ.value; garderBrouillon();
+    };
+    boutons(zone, DUREES_PROD.map(String), false, function (choix) { champ.value = choix[0] || ''; accorder(); }, v => texteDuree(Number(v)));
+    champ.oninput = accorder;
+    accorder();
+  }
+  function rendreAvecProd() {
+    prod.avec = prod.avec.filter(t => t !== prod.technicien && prodInfos.techniciens.indexOf(t) !== -1);
+    boutons(el('prodAvec'), prodInfos.techniciens.filter(t => t !== prod.technicien), true, function (choix) { prod.avec = choix; garderBrouillon(); });
+    Array.prototype.forEach.call(el('prodAvec').children, b => b.classList.toggle('choisi', prod.avec.indexOf(b.dataset.valeur) !== -1));
+  }
+  el('prodTechnicien').onchange = function () {
+    prod.technicien = el('prodTechnicien').value;
+    garderBrouillon(); rendreAvecProd(); majDureeProd();
+  };
+  el('prodCommentaire').oninput = function () { prod.commentaire = el('prodCommentaire').value; garderBrouillon(); };
+  el('prodDate').onchange = function () {
+    if (!el('prodDate').value) return;
+    prod.date = el('prodDate').value;
+    garderBrouillon();
+    // Poste plus ancien que ce qui est déjà chargé : on demande cette date au script
+    if (prod.date < prodInfos.depuis) chargerProd(prod.date); else rendreCorps();
+  };
+
+  function rendreCorps() {
+    el('errProd').textContent = '';
+    el('prodCorps').hidden = !prod.poste;
+    if (!prod.poste) return;
+    el('prodDate').value = prod.date;
+    el('prodDate').max = iso(new Date());
+    const poste = prodInfos.postes.find(p => p.nom === prod.poste);
+    const nuit = minutes(poste.fin) !== null && minutes(poste.fin) < minutes(poste.debut);
+    const d = prod.date.split('-').map(Number);
+    el('prodJour').textContent = new Date(d[0], d[1] - 1, d[2]).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) +
+      (nuit ? ' (jour où le poste commence)' : '') + (prodInfos.horsLigne ? ' · hors ligne, postes déjà saisis non affichés à jour' : '');
+    rendrePistes();
+    majDureeProd();
+  }
+  /** Le temps n'est demandé qu'une fois par technicien et par poste. */
+  function majDureeProd() {
+    const deja = saisiePoste().equipe[prod.technicien];
+    el('prodDureeLibelle').textContent = deja
+      ? 'Temps passé : ' + texteDuree(deja) + ' déjà enregistrées pour ' + prod.technicien + ' (laisser vide pour ne corriger que les regards)'
+      : 'Temps passé (heures)';
+  }
+
+  /** Regards que « Tout » coche : les numéros simples (pas les vidanges, points hauts…). */
+  const ordinaire = r => /^R\d+$/.test(court(r.numero));
+  function rendrePistes() {
+    const zone = el('prodPistes');
+    zone.innerHTML = '';
+    uniques(prodInfos.regards.map(r => r.piste || 'Sans piste')).forEach(piste => {
+      const siens = prodInfos.regards.filter(r => (r.piste || 'Sans piste') === piste);
+      const bloc = creer('div', 'piste');
+      const tete = creer('div', 'pisteTete');
+      const ouvrir = creer('button', 'ouvrir');
+      const chevron = creer('span', 'chevron');
+      const nb = creer('span', 'nb');
+      ouvrir.appendChild(chevron); ouvrir.appendChild(creer('span', 'nom', piste)); ouvrir.appendChild(nb);
+      const tout = creer('button', 'tout');
+      tete.appendChild(ouvrir); tete.appendChild(tout);
+      const grille = creer('div', 'regards');
+      bloc.appendChild(tete); bloc.appendChild(grille);
+      zone.appendChild(bloc);
+
+      const cibles = siens.some(ordinaire) ? siens.filter(ordinaire) : siens;
+      const majTete = function () {
+        const n = siens.filter(r => regardProd(r.numero).produit).length;
+        nb.textContent = n + ' / ' + siens.length;
+        nb.classList.toggle('actif', n > 0);
+        tout.textContent = cibles.every(r => regardProd(r.numero).produit) ? 'Aucun' : 'Tout';
+        tout.setAttribute('aria-label', tout.textContent + ' : ' + piste);
+        majBilan();
+      };
+      const majOuverture = function () {
+        const ouverte = !!prodOuvertes[piste];
+        grille.hidden = !ouverte;
+        chevron.textContent = ouverte ? '▾' : '▸';
+        ouvrir.setAttribute('aria-expanded', String(ouverte));
+        if (ouverte && !grille.children.length) siens.forEach(r => grille.appendChild(celluleRegard(r, majTete)));
+      };
+      ouvrir.onclick = function () { prodOuvertes[piste] = !prodOuvertes[piste]; majOuverture(); };
+      tout.onclick = function () {
+        const cocher = !cibles.every(r => regardProd(r.numero).produit);
+        cibles.forEach(r => modifierRegard(r.numero, { produit: cocher }));
+        prodDetail = '';
+        grille.innerHTML = '';
+        majOuverture(); majTete();
+      };
+      majOuverture(); majTete();
+      if (prodDetail && siens.some(r => r.numero === prodDetail)) {
+        const cellule = Array.prototype.find.call(grille.children, c => c.dataset.numero === prodDetail);
+        if (cellule) {
+          prodDetail = '';
+          cellule.querySelector('.plus').click();
+          if (prodRevenir) { prodRevenir = false; cellule.scrollIntoView({ block: 'center' }); }
+        }
+      }
+    });
+  }
+  /** Statut le plus sévère entre le regard et ce qu'il contient : c'est lui qu'on voit dans la grille. */
+  function pireStatut(r) {
+    const tous = [r.statut].concat((r.contenu || []).map(c => c.statut));
+    return ['Rouge', 'Jaune', 'Vert'].find(s => tous.indexOf(s) !== -1) || '';
+  }
+  function celluleRegard(r, surChange) {
+    const cellule = creer('div', 'regard' + (ordinaire(r) ? '' : ' large'));
+    cellule.dataset.numero = r.numero;
+    const cocher = creer('button', 'cocher');
+    const plus = creer('button', 'plus', '⋯');
+    plus.setAttribute('aria-label', 'Détail de ' + r.numero);
+    const maj = function () {
+      const e = regardProd(r.numero);
+      cocher.innerHTML = '';
+      cocher.appendChild(creer('span', '', e.produit ? '☑' : '☐'));
+      cocher.appendChild(creer('span', 'num', court(r.numero)));
+      if (prodInfos.suivi) cocher.appendChild(pastille(pireStatut(r)));
+      cocher.setAttribute('aria-pressed', String(e.produit));
+      cellule.classList.toggle('choisi', e.produit);
+      cellule.classList.toggle('remarque', !!e.remarque);
+      plus.textContent = e.remarque ? '✎' : '⋯';
+    };
+    cocher.onclick = function () { modifierRegard(r.numero, { produit: !regardProd(r.numero).produit }); maj(); surChange(); };
+    plus.onclick = function () {
+      const ouvert = prodDetail === r.numero;
+      Array.prototype.forEach.call(document.querySelectorAll('#prodPistes .detail'), d => d.remove());
+      prodDetail = ouvert ? '' : r.numero;
+      if (!ouvert) cellule.after(detailRegard(r, function () { maj(); surChange(); }));
+    };
+    cellule.appendChild(cocher); cellule.appendChild(plus);
+    maj();
+    return cellule;
+  }
+  function detailRegard(r, surChange) {
+    const zone = creer('div', 'detail');
+    const titre = creer('div', 'titre');
+    titre.appendChild(creer('b', '', [r.numero, r.modele].filter(String).join(' · ')));
+    const page = creer('button', 'lienNum', 'Ouvrir sa page');
+    page.onclick = function () { depuisProd = true; numeroCourant = r.numero; charger(); };
+    titre.appendChild(page);
+    zone.appendChild(titre);
+
+    const remarque = creer('textarea');
+    const id = 'rem' + Math.random().toString(36).slice(2);
+    const libelle = creer('label', '', 'Remarque pour ce poste');
+    libelle.htmlFor = id;
+    remarque.id = id; remarque.rows = 2; remarque.maxLength = 500;
+    remarque.placeholder = 'Info utile à l\'équipe suivante';
+    remarque.value = regardProd(r.numero).remarque;
+    remarque.oninput = function () { modifierRegard(r.numero, { remarque: remarque.value.trim() }); surChange(); };
+    zone.appendChild(libelle); zone.appendChild(remarque);
+
+    if (prodInfos.suivi) {
+      const statut = creer('div');
+      const rendre = function () {
+        rendreStatut(statut, r.numero, { statut: r.statut, note: r.note, par: r.par, le: r.le }, prodInfos.techniciens, function (nouveau) {
+          ['statut', 'note', 'par', 'le'].forEach(k => { r[k] = nouveau[k]; });
+          rendre(); surChange();
+        });
+      };
+      rendre();
+      zone.appendChild(statut);
+      (r.contenu || []).forEach(c => {
+        const l = creer('div', 'place');
+        l.appendChild(creer('span', '', auSingulier(c.categorie) + (c.note && c.statut !== 'Vert' ? ' : ' + c.note : '')));
+        l.appendChild(pastille(c.statut));
+        l.appendChild(creer('b', '', c.numero));
+        zone.appendChild(l);
+      });
+      if ((r.manque || []).length) zone.appendChild(creer('p', 'aide', 'Non renseigné : ' + r.manque.map(auSingulier).join(', ') + '.')).style.margin = '6px 0 0';
+    }
+    return zone;
+  }
+  function majBilan() {
+    const n = prodInfos.regards.filter(r => regardProd(r.numero).produit).length;
+    const m = prodInfos.regards.filter(r => regardProd(r.numero).remarque).length;
+    el('prodBilan').textContent = (n ? n + ' regard' + (n > 1 ? 's' : '') + ' en production' : 'Aucun regard coché') +
+      (m ? ', ' + m + ' remarque' + (m > 1 ? 's' : '') : '') + '.';
+  }
+
+  el('btnProdEnregistrer').onclick = function () {
+    const erreur = texte => { el('errProd').textContent = texte; };
+    const duree = String(prod.duree).trim() ? Math.round(Number(prod.duree) * 100) / 100 : '';
+    const deja = saisiePoste().equipe[prod.technicien];
+    const regards = Object.keys(prod.modifs).map(n => ({ numero: n, produit: prod.modifs[n].produit, remarque: prod.modifs[n].remarque }));
+    const commentaire = prod.commentaire.trim();
+    if (!prod.technicien) return erreur('Choisir le technicien.');
+    if (duree === '' && !deja) return erreur('Indiquer le temps passé.');
+    if (duree !== '' && !(duree >= 0.1 && duree <= 12)) return erreur('Temps passé : entre 0,1 et 12 heures.');
+    if (duree === '' && !regards.length && !commentaire) return erreur('Rien à enregistrer : aucun changement.');
+    const total = prodInfos.regards.filter(r => regardProd(r.numero).produit).length;
+    if (!total && !commentaire && !regards.length) return erreur('Cocher les regards en production ou écrire un commentaire.');
+    ecrire('technicien', prod.technicien);
+    el('btnProdEnregistrer').disabled = true;
+    erreur('Enregistrement…');
+    const jour = prod.date, site = prod.site;
+    const resume = ['Production ' + site, prod.poste + ' du ' + jour.split('-').reverse().join('/'), texteDuree(duree),
+      total + ' regard' + (total > 1 ? 's' : ''), [prod.technicien].concat(duree === '' ? [] : prod.avec).join(' + ')].filter(String).join(' · ');
+    google.script.run
+      .withSuccessHandler(function (r) {
+        el('btnProdEnregistrer').disabled = false;
+        erreur('');
+        oublier('brouillonProd');
+        prod = prodVierge(site); depuisProd = false;
+        confirmer(resume + (r && r.enAttente ? ' · en attente de réseau, envoi automatique' : ''), '', '');
+        el('btnMeme').hidden = true;
+        el('btnOkProd').hidden = false;
+        el('btnOkVue').hidden = !VUES_PROD[site] || !!(r && r.enAttente);
+        el('btnOkVue').onclick = function () { location.href = VUES_PROD[site] + '?d=' + jour; };
+      })
+      .withFailureHandler(function (err) {
+        el('btnProdEnregistrer').disabled = false;
+        const message = (err && err.message) || String(err);
+        if (message.indexOf('CODE') !== -1) surErreur('errProd', 'secProd')(err); else erreur(message);
+      })
+      .enregistrerProduction(lire('codeEquipe'), {
+        site: site, poste: prod.poste, date: jour, technicien: prod.technicien, avec: prod.avec,
+        duree: duree, commentaire: commentaire, regards: regards
+      });
+  };
+  /** Retour depuis la page d'un regard : la saisie est intacte, les statuts sont relus. */
+  function retourProduction() {
+    depuisProd = false;
+    if (!prod) { retourAccueil(); return; }
+    el('prodReprise').hidden = true;
+    el('prodSite').value = prod.site;
+    prodRevenir = !!prodDetail;
+    montrer('secProd');
+    chargerProd();
+  }
+  el('btnRetourProd').onclick = retourProduction;
+  el('btnOkProd').onclick = retourProduction;
+  el('btnProdAccueil').onclick = retourAccueil;
+  el('btnProdVue').onclick = function () { location.href = VUES_PROD[prod.site] + (prod.poste ? '?d=' + prod.date : ''); };
+
   /* ---------- Navigation ---------- */
-  function retourAccueil() { numeroCourant = ''; charger(); }
+  function retourAccueil() { numeroCourant = ''; depuisProd = false; charger(); }
   el('btnCode').onclick = function () {
     const code = el('code').value.trim();
     if (!code) { el('errCode').textContent = 'Saisir le code équipe.'; return; }
@@ -760,7 +1520,7 @@
       .commenterPage(lire('codeEquipe'), {
         technicien: el('technicien').value || lire('technicien'),
         page: nomVue(),
-        equipement: (!modeHors && equipement && vueCourante !== 'secAccueil') ? equipement.numero : '',
+        equipement: (!modeHors && equipement && vueCourante !== 'secAccueil' && vueCourante !== 'secProd') ? equipement.numero : '',
         commentaire: texte
       });
   };
