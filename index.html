@@ -102,12 +102,16 @@
   .bilanProd { background: #eef2f6; border-radius: 8px; padding: 10px 12px; font-size: 15px; margin: 0 0 14px; }
   button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #7fb0d8; outline-offset: 1px; }
   [hidden] { display: none !important; }
+  .maj { position: sticky; top: 8px; z-index: 5; display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #1c2733; color: #fff; font-size: 15px; }
+  .maj span { flex: 1; }
+  .maj button { flex: none; font: inherit; font-weight: bold; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #fff; color: #1e4f77; }
   .outils { margin: 4px 0 0; text-align: center; }
   .outils a { display: inline-block; padding: 12px 16px; }
 </style>
 </head>
 <body>
 <main>
+  <div class="maj" id="maj" role="status" hidden><span id="majTexte"></span><button type="button" id="btnMaj">Mettre à jour</button></div>
   <div class="logos" id="logos" hidden></div>
   <p class="surtitre">Maintenance neige de culture</p>
 
@@ -408,11 +412,54 @@
   function montrer(id) {
     SECTIONS.forEach(s => { el(s).hidden = (s !== id); });
     vueCourante = id;
+    if (id === 'secAccueil' || id === 'secOk') finSaisie();
     el('avis').hidden = (id === 'secCode' || id === 'secCharge');
     el('avisBloc').hidden = true;
     el('avisMerci').textContent = '';
     window.scrollTo(0, 0);
   }
+  /* ---------- Mise à jour de l'appli ----------
+     Le navigateur compare sw.js à chaque ouverture, en arrière-plan. Nouvelle version prête : la page se recharge
+     si rien n'a été touché, sinon un bandeau la propose, sans bouton tant qu'une saisie est commencée. */
+  let majPrete = false, touche = false, saisie = false;
+  function recharger() {
+    if (p_envoi) setTimeout(recharger, 500);   // laisser finir l'envoi des saisies gardées hors ligne
+    else location.reload();
+  }
+  function afficherMaj() {
+    el('maj').hidden = !majPrete;
+    el('btnMaj').hidden = saisie;
+    el('majTexte').textContent = saisie ? 'Nouvelle version prête, à installer après cette saisie.' : 'Nouvelle version prête.';
+  }
+  function finSaisie() { saisie = false; afficherMaj(); }
+  function finAvis() { if (vueCourante === 'secAccueil' || vueCourante === 'secOk') finSaisie(); }
+  function suivreGestes(e) {
+    touche = true;
+    if (saisie || !e.target.closest || !e.target.closest('#secForm, #secEntretien, #secProd, #avisBloc')) return;
+    if (e.type === 'input' || (e.type === 'click' && e.target.closest('.choix, .choixStatut, .regards, .tout'))) { saisie = true; afficherMaj(); }
+  }
+  ['pointerdown', 'keydown', 'input', 'click'].forEach(t => document.addEventListener(t, suivreGestes, true));
+  el('btnMaj').onclick = recharger;
+  function suivreVersions() {
+    if (!('serviceWorker' in navigator)) return;
+    const sw = navigator.serviceWorker;
+    let installee = !!sw.controller, verifiee = Date.now();
+    sw.addEventListener('controllerchange', function () {
+      if (!installee) { installee = true; return; }   // première visite : la page est déjà à jour
+      majPrete = true;
+      if (touche) afficherMaj(); else recharger();
+    });
+    sw.register('sw.js').then(function (reg) {
+      // Appli restée ouverte en arrière-plan : nouvelle vérification au retour, au plus toutes les 10 minutes
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState !== 'visible' || Date.now() - verifiee < 600000) return;
+        verifiee = Date.now();
+        if (vueCourante === 'secAccueil') touche = false;
+        reg.update().catch(() => {});
+      });
+    }).catch(() => {});
+  }
+
   function nomVue() {
     if (vueCourante === 'secForm') return modeHors ? 'Saisie hors équipement' : 'Saisie';
     if (vueCourante === 'secFiche' && modeHors) return 'Historique hors équipement';
@@ -577,6 +624,7 @@
 
   /* ---------- Formulaire de saisie ---------- */
   function afficherFormulaire() {
+    finSaisie();
     el('titre').textContent = modeHors ? 'Hors équipement' : equipement.numero;
     afficherLogos('logoSite', modeHors ? [] : donnees.logosEquipement);
     el('infos').hidden = modeHors;
@@ -1546,7 +1594,7 @@
     el('avisBloc').hidden = false;
     el('avisTexte').focus();
   };
-  el('btnAvisAnnuler').onclick = function () { el('avisBloc').hidden = true; };
+  el('btnAvisAnnuler').onclick = function () { el('avisBloc').hidden = true; finAvis(); };
   el('btnAvisEnvoyer').onclick = function () {
     const texte = el('avisTexte').value.trim();
     if (!texte) { el('avisErreur').textContent = 'Écrire un commentaire.'; return; }
@@ -1558,6 +1606,7 @@
         el('avisTexte').value = '';
         el('avisBloc').hidden = true;
         el('avisMerci').textContent = 'Merci, commentaire enregistré.';
+        finAvis();
       })
       .withFailureHandler(function (err) {
         el('btnAvisEnvoyer').disabled = false;
@@ -1576,7 +1625,7 @@
   afficherLogos('logos', LOGOS);
   executer('logosPage', []).then(l => { p_set('logos', l); afficherLogos('logos', l); }).catch(() => {});
   addEventListener('online', function () { envoyerFile(); rafraichirCache(); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  suivreVersions();
   charger();
   envoyerFile();
   rafraichirCache();
