@@ -1,0 +1,31 @@
+/* Styles communs des pages de consultation : accueil, agm, maintenance */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.4; color: #1c2733; background: #eef2f6; }
+main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+a { color: #1e4f77; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; color: #1e4f77; }
+h2 { font-size: 19px; margin: 0 0 12px; color: #1e4f77; }
+p { margin: 0 0 8px; }
+button, input, select { font: inherit; }
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin: 0 0 16px; }
+.tete a { min-height: 44px; display: inline-flex; align-items: center; }
+.carte { background: #fff; border: 1px solid #d5dde6; border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+.vide, .gris { color: #5b6b7b; }
+.vide { margin: 0; }
+.erreur { color: #a32d2d; }
+.pied { font-size: 14px; color: #5b6b7b; }
+#secCode { max-width: 420px; }
+#secCode input { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #b8c4d0; border-radius: 8px; margin: 6px 0 12px; }
+#secCode button { width: 100%; min-height: 50px; border: 0; border-radius: 8px; background: #1e4f77; color: #fff; font-weight: bold; }
+/* Statut : couleur + signe, lisible sans distinguer les couleurs */
+.pastille { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: 12px; font-weight: bold; line-height: 1; border: 2px solid #98a4b0; background: #fff; color: #fff; }
+.pastille.Vert { background: #2e7d32; border-color: #2e7d32; }
+.pastille.Jaune { background: #f2b600; border-color: #f2b600; color: #1c2733; }
+.pastille.Rouge { background: #c62828; border-color: #c62828; }
+.puces { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 6px; }
+.puce { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 9px; border: 1px solid #b8c4d0; border-radius: 6px; background: #fff; color: #1c2733; text-decoration: none; font-size: 15px; }
+.puce.oui { background: #1e4f77; border-color: #1e4f77; color: #fff; font-weight: bold; }
+:focus-visible { outline: 3px solid #7fb0d8; outline-offset: 1px; }
+[hidden] { display: none !important; }
+@media (max-width: 480px) { h1 { font-size: 22px; } .tete { gap: 4px 12px; } }
+@media print { body { background: #fff; } .carte { break-inside: avoid; } .puce.oui, .pastille, .jauge, .jauge span { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
