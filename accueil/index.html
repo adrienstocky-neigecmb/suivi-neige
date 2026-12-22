@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e4f77">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="../outils.css">
+<title>Neige de culture : les outils</title>
+<style>
+  main { max-width: 720px; }
+  h1 { margin: 12px 0 20px; }
+  h2 { font-size: 16px; font-weight: normal; color: #5b6b7b; margin: 24px 0 8px; }
+  .outil { display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 14px 16px; margin: 0 0 10px; border: 1px solid #d5dde6; border-radius: 12px; background: #fff; color: #1c2733; text-decoration: none; }
+  .outil:hover { border-color: #1e4f77; }
+  .outil div { flex: 1; min-width: 0; }
+  .outil b { display: block; font-size: 18px; color: #1e4f77; }
+  .outil span { color: #5b6b7b; font-size: 15px; }
+  .outil::after { content: '→'; font-size: 20px; color: #1e4f77; }
+  .outil.saisir { background: #1e4f77; border-color: #1e4f77; }
+  .outil.saisir b, .outil.saisir::after { color: #fff; }
+  .outil.saisir span { color: #dbe7f1; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Neige de culture</h1>
+  <a class="outil saisir" href="../"><div><b>Saisie</b><span>Scanner ou chercher un équipement, enregistrer une intervention, un statut ou un poste de production</span></div></a>
+  <h2>Consulter</h2>
+  <a class="outil" href="../prodagm/"><div><b>Production AGM</b><span>Regards en production par jour et par poste, points à savoir</span></div></a>
+  <a class="outil" href="../agm/"><div><b>Équipements AGM</b><span>Statut et emplacement de chaque équipement</span></div></a>
+  <a class="outil" href="../maintenance/"><div><b>Entretien annuel</b><span>Avancement global, par site et par équipement</span></div></a>
+</main>
+</body>
+</html>
