@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e4f77">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="../outils.css">
+<title>Équipements AGM</title>
+<style>
+  .compteurs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 16px; }
+  .compteurs button { display: block; padding: 12px 14px; border: 1px solid #b8c4d0; border-radius: 12px; background: #fff; color: #1c2733; text-align: left; }
+  .compteurs b { display: flex; align-items: center; gap: 8px; font-size: 26px; line-height: 1.2; }
+  .compteurs button > span { font-size: 15px; color: #5b6b7b; }
+  .compteurs button.choisi { border: 2px solid #1e4f77; background: #e3edf6; padding: 11px 13px; }
+  .fait { display: grid; grid-template-columns: 26px 150px 190px 1fr; gap: 2px 12px; align-items: baseline; border-top: 1px solid #d5dde6; padding: 10px 0; }
+  .fait .pastille { align-self: start; margin-top: 2px; }
+  .fait a { font-weight: bold; }
+  .fait p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .fait small { font-size: 14px; color: #5b6b7b; }
+  .barre { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+  .barre input { flex: 1 1 240px; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #b8c4d0; border-radius: 8px; }
+  .vues { display: flex; border: 1px solid #b8c4d0; border-radius: 8px; overflow: hidden; }
+  .vues button { min-height: 44px; padding: 0 16px; border: 0; background: #fff; color: #1c2733; }
+  .vues button + button { border-left: 1px solid #b8c4d0; }
+  .vues button.choisi { background: #1e4f77; color: #fff; }
+  details { border-top: 1px solid #d5dde6; }
+  summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 52px; padding: 6px 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '▸'; color: #5b6b7b; width: 12px; }
+  details[open] > summary::before { content: '▾'; }
+  summary b { flex: 1 1 160px; }
+  .resume { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; font-size: 15px; color: #5b6b7b; }
+  .resume span.n { display: inline-flex; align-items: center; gap: 5px; }
+  .corps { padding: 0 0 12px; }
+  .regard { display: grid; grid-template-columns: 26px 120px 1fr; gap: 4px 12px; align-items: center; border-top: 1px solid #e6ebf0; padding: 8px 0; }
+  .regard > a { font-weight: bold; }
+  .groupe { margin: 8px 0 12px; }
+  .groupe p { font-size: 15px; color: #5b6b7b; margin: 0 0 6px; }
+  @media (max-width: 720px) {
+    .compteurs { grid-template-columns: 1fr 1fr; }
+    .vues { flex: 1 1 100%; } .vues button { flex: 1; }
+    .fait { grid-template-columns: 26px 1fr; } .fait > :nth-child(n+3) { grid-column: 2; }
+    .regard { grid-template-columns: 26px 1fr; } .regard > :nth-child(3) { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="tete"><h1 id="titre">Équipements AGM</h1><a href="../accueil/">Tous les outils</a></div>
+  <div id="contenu" hidden>
+    <div class="compteurs" id="compteurs"></div>
+    <section class="carte" id="secTraiter"><h2>À traiter</h2><div id="traiter"></div></section>
+    <section class="carte">
+      <div class="barre">
+        <input id="recherche" type="search" placeholder="Numéro, lieu, modèle, note…" aria-label="Rechercher" autocomplete="off">
+        <div class="vues" id="vues"></div>
+      </div>
+      <p class="gris" id="nombre" hidden></p>
+      <div id="liste"></div>
+    </section>
+    <p class="pied" id="maj"></p>
+  </div>
+</main>
+<script src="../outils.js"></script>
+<script>
+  // Pour un autre site qui a son onglet statut : copier ce dossier et changer SITE.
+  const SITE = 'AGM';
+  let parc = null, filtre = '', vue = 'equipement', ouverts = {};
+  document.title = el('titre').textContent = 'Équipements ' + SITE;
+
+  const LIBELLES = { Rouge: 'non utilisables', Jaune: 'à entretenir', Vert: 'bons', aucun: 'sans statut' };
+  const statutDe = e => e.statut || 'aucun';
+  const emplacement = e => e.regard ? (e.piste || 'Sans piste') : e.lieu ? e.lieu + (e.lieuPiste ? ', ' + e.lieuPiste : '')
+    : e.mobile ? 'Non affecté' : (e.piste || 'Fixe');
+  const sansAccent = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  function retenus() {
+    const mots = sansAccent(el('recherche').value).split(/\s+/).filter(Boolean);
+    return parc.equipements.filter(e => {
+      if (filtre && statutDe(e) !== filtre) return false;
+      const texte = sansAccent([e.numero, court(e.numero), e.categorie, e.modele, e.piste, e.lieu, e.lieuPiste, e.note, emplacement(e)].filter(Boolean).join(' '));
+      return mots.every(m => texte.indexOf(m) !== -1);
+    });
+  }
+
+  function dessinerCompteurs() {
+    const zone = el('compteurs');
+    zone.innerHTML = '';
+    ['Rouge', 'Jaune', 'Vert', 'aucun'].forEach(s => {
+      const n = parc.equipements.filter(e => statutDe(e) === s).length;
+      const b = creer('button', filtre === s ? 'choisi' : '');
+      const titre = creer('b');
+      titre.appendChild(pastille(s === 'aucun' ? '' : s)); titre.appendChild(document.createTextNode(n));
+      b.appendChild(titre); b.appendChild(creer('span', '', LIBELLES[s]));
+      b.setAttribute('aria-pressed', String(filtre === s));
+      b.onclick = function () { filtre = filtre === s ? '' : s; dessinerCompteurs(); dessinerListe(); };
+      zone.appendChild(b);
+    });
+  }
+
+  function ligne(e) {
+    const div = creer('div', 'fait');
+    div.appendChild(pastille(e.statut));
+    const qui = creer('div');
+    qui.appendChild(lienEquipement(e.numero));
+    if (e.modele) { qui.appendChild(document.createElement('br')); qui.appendChild(creer('small', '', e.modele)); }
+    div.appendChild(qui);
+    div.appendChild(creer('div', e.mobile && !e.lieu ? 'gris' : '', emplacement(e)));
+    const p = creer('p', '', e.note || '');
+    if (e.par) { if (e.note) p.appendChild(document.createElement('br')); p.appendChild(creer('small', '', [e.par, e.le].filter(Boolean).join(', '))); }
+    div.appendChild(p);
+    return div;
+  }
+  function dessinerTraiter() {
+    const zone = el('traiter');
+    zone.innerHTML = '';
+    const liste = ['Rouge', 'Jaune'].reduce((l, s) => l.concat(parc.equipements.filter(e => e.statut === s)), []);
+    if (!liste.length) zone.appendChild(creer('p', 'vide', 'Aucun équipement en jaune ou en rouge.'));
+    liste.forEach(e => zone.appendChild(ligne(e)));
+  }
+
+  /** Nombre d'équipements par statut, avec la pastille. */
+  function resume(liste) {
+    const r = creer('span', 'resume');
+    ['Rouge', 'Jaune', 'Vert', 'aucun'].forEach(s => {
+      const n = liste.filter(e => statutDe(e) === s).length;
+      if (!n) return;
+      const x = creer('span', 'n');
+      x.appendChild(pastille(s === 'aucun' ? '' : s)); x.appendChild(document.createTextNode(n));
+      r.appendChild(x);
+    });
+    return r;
+  }
+  /** Bloc repliable, rempli seulement à l'ouverture. */
+  function bloc(cle, titre, liste, remplir, forcer) {
+    const d = creer('details'), s = creer('summary');
+    s.appendChild(creer('b', '', titre)); s.appendChild(resume(liste));
+    d.appendChild(s);
+    const corps = creer('div', 'corps');
+    d.appendChild(corps);
+    const ouvrir = () => { if (!corps.children.length) remplir(corps); };
+    d.ontoggle = function () { if (d.open) ouvrir(); if (!forcer) ouverts[cle] = d.open; };
+    if (forcer || ouverts[cle]) { ouvrir(); d.open = true; }
+    return d;
+  }
+  function puce(e) {
+    const a = lienEquipement(e.numero, 'puce', court(e.numero));
+    a.title = [e.numero, e.modele, STATUTS[e.statut] || 'Statut non renseigné', e.note].filter(Boolean).join(' · ');
+    a.appendChild(pastille(e.statut));
+    return a;
+  }
+  function pucesParCategorie(corps, liste) {
+    uniques(liste.map(e => e.categorie)).forEach(c => {
+      const g = creer('div', 'groupe');
+      g.appendChild(creer('p', '', c));
+      const p = creer('div', 'puces');
+      liste.filter(e => e.categorie === c).forEach(e => p.appendChild(puce(e)));
+      g.appendChild(p); corps.appendChild(g);
+    });
+  }
+
+  function dessinerListe() {
+    const zone = el('liste'), liste = retenus();
+    const cherche = !!(filtre || el('recherche').value.trim());
+    zone.innerHTML = '';
+    el('nombre').hidden = !cherche;
+    el('nombre').textContent = liste.length + ' équipement' + (liste.length > 1 ? 's' : '') + ' sur ' + parc.equipements.length;
+    if (!liste.length) { zone.appendChild(creer('p', 'vide', 'Aucun équipement ne correspond.')); return; }
+    if (vue === 'equipement') {
+      uniques(liste.map(e => e.categorie)).forEach(c => {
+        const siens = liste.filter(e => e.categorie === c);
+        zone.appendChild(bloc('c:' + c, c, siens, corps => siens.forEach(e => corps.appendChild(ligne(e))), cherche));
+      });
+      return;
+    }
+    // Par lieu : pistes (regards et leur contenu), puis ateliers, puis le reste
+    const regards = parc.equipements.filter(e => e.regard);
+    const dans = {};
+    liste.forEach(e => { if (e.lieu) (dans[e.lieu] = dans[e.lieu] || []).push(e); });
+    uniques(regards.map(r => r.piste || 'Sans piste')).forEach(piste => {
+      const siens = regards.filter(r => (r.piste || 'Sans piste') === piste && (liste.indexOf(r) !== -1 || dans[r.numero]));
+      if (!siens.length) return;
+      const tout = siens.reduce((l, r) => l.concat(liste.indexOf(r) !== -1 ? [r] : [], dans[r.numero] || []), []);
+      zone.appendChild(bloc('l:' + piste, piste, tout, corps => siens.forEach(r => {
+        const div = creer('div', 'regard');
+        div.appendChild(pastille(r.statut));
+        div.appendChild(lienEquipement(r.numero));
+        const contenu = creer('div', 'puces');
+        (dans[r.numero] || []).forEach(e => contenu.appendChild(puce(e)));
+        if (!contenu.children.length) contenu.appendChild(creer('span', 'gris', 'Aucun équipement affecté'));
+        div.appendChild(contenu);
+        corps.appendChild(div);
+      }), cherche));
+    });
+    uniques(liste.filter(e => e.lieu && !e.dansRegard).map(e => e.lieu)).forEach(lieu =>
+      zone.appendChild(bloc('l:' + lieu, lieu, dans[lieu], corps => pucesParCategorie(corps, dans[lieu]), cherche)));
+    const libres = liste.filter(e => e.mobile && !e.lieu);
+    if (libres.length) zone.appendChild(bloc('l:libres', 'Non affectés', libres, corps => pucesParCategorie(corps, libres), cherche));
+    const fixes = liste.filter(e => !e.regard && !e.mobile && !e.lieu);
+    if (fixes.length) zone.appendChild(bloc('l:fixes', 'Installations fixes', fixes, corps => pucesParCategorie(corps, fixes), cherche));
+  }
+  function dessinerVues() {
+    const zone = el('vues');
+    zone.innerHTML = '';
+    [['equipement', 'Par équipement'], ['lieu', 'Par lieu']].forEach(v => {
+      const b = creer('button', vue === v[0] ? 'choisi' : '', v[1]);
+      b.setAttribute('aria-pressed', String(vue === v[0]));
+      b.onclick = function () { vue = v[0]; dessinerVues(); dessinerListe(); };
+      zone.appendChild(b);
+    });
+  }
+  el('recherche').oninput = dessinerListe;
+
+  lancerOutil('chargerParc', [{ site: SITE }], function (r) {
+    parc = r;
+    el('maj').textContent = 'Mis à jour à ' + r.heure.replace(':', ' h ') + (r.alertes.length ? ' · ' + r.alertes.join(' ') : '');
+    dessinerCompteurs(); dessinerTraiter(); dessinerVues(); dessinerListe();
+  });
+</script>
+</body>
+</html>
