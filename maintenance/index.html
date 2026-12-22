@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e4f77">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="../outils.css">
+<title>Entretien annuel</title>
+<style>
+  .fil { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0 0 12px; }
+  .fil a { min-height: 44px; display: inline-flex; align-items: center; }
+  .total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0 0 12px; }
+  .total b { font-size: 52px; line-height: 1; color: #1e4f77; }
+  .total span { font-size: 18px; }
+  .jauge { display: block; height: 12px; border-radius: 4px; background: #dbe5ee; overflow: hidden; }
+  .jauge.grande { height: 20px; }
+  .jauge span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #1e4f77; }
+  .rang { display: grid; grid-template-columns: 200px 1fr 62px 90px 16px; gap: 4px 16px; align-items: center; min-height: 60px; padding: 8px 0; border-top: 1px solid #d5dde6; color: #1c2733; text-decoration: none; }
+  a.rang:hover b { text-decoration: underline; }
+  .rang .pc { text-align: right; font-weight: bold; }
+  .rang .nb { text-align: right; color: #5b6b7b; }
+  .rang .va { color: #1e4f77; }
+  .legende { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #5b6b7b; margin: 0 0 4px; }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; }
+  .carre { width: 18px; height: 18px; border-radius: 4px; border: 1px solid #b8c4d0; background: #fff; }
+  .carre.oui { background: #1e4f77; border-color: #1e4f77; }
+  .lot { border-top: 1px solid #d5dde6; padding: 12px 0; display: grid; grid-template-columns: 200px 1fr; gap: 8px 16px; }
+  .lot b { display: block; } .lot > div:first-child span { font-size: 14px; color: #5b6b7b; }
+  .fiche { display: grid; grid-template-columns: 110px 130px 170px 1fr auto; gap: 2px 16px; border-top: 1px solid #d5dde6; padding: 10px 0; }
+  .fiche a:first-child { font-weight: bold; }
+  @media (max-width: 720px) {
+    .rang { grid-template-columns: 1fr auto auto 14px; } .rang .jauge { grid-column: 1 / -1; grid-row: 2; }
+    .lot { grid-template-columns: 1fr; }
+    .fiche { grid-template-columns: 1fr auto; }
+    .fiche > :nth-child(2) { text-align: right; } .fiche > :nth-child(4) { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="tete"><h1 id="titre">Entretien annuel</h1><a href="../accueil/">Tous les outils</a></div>
+  <div id="contenu" hidden>
+    <nav class="fil" id="fil" aria-label="Niveau affiché"></nav>
+    <section class="carte" id="secTotal"></section>
+    <section class="carte" id="secDetail"></section>
+    <section class="carte"><h2 id="titreFaits">Derniers entretiens</h2><div id="faits"></div></section>
+    <p class="pied" id="maj"></p>
+  </div>
+</main>
+<script src="../outils.js"></script>
+<script>
+  let parc = null;
+  /** Niveau affiché, gardé dans l'adresse : #AGM/Regards. Le bouton retour du téléphone remonte d'un niveau. */
+  function niveau() {
+    const m = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return ''; } });
+    const site = parc.sites.indexOf(m[0]) !== -1 ? m[0] : '';
+    // Une catégorie peut contenir « / » (Vannes/actionneurs) : elle est encodée en un seul morceau
+    const categorie = site && parc.equipements.some(e => e.site === site && e.categorie === m[1]) ? m[1] : '';
+    return { site: site, categorie: categorie };
+  }
+  const adresse = (site, categorie) => '#' + [site, categorie].filter(Boolean).map(encodeURIComponent).join('/');
+  const nbFaits = l => l.filter(e => e.entretien).length;
+  /** Jamais 0 % quand un entretien est fait, ni 100 % quand il en reste un. */
+  function pourcent(l) {
+    const n = nbFaits(l), t = l.length;
+    if (!t || !n) return '0 %';
+    if (n === t) return '100 %';
+    const p = n / t * 100;
+    return (p < 10 ? Math.max(0.1, Math.round(p * 10) / 10) : Math.min(99, Math.round(p))).toString().replace('.', ',') + ' %';
+  }
+  function jauge(l, grande) {
+    const j = creer('span', 'jauge' + (grande ? ' grande' : ''));
+    j.setAttribute('role', 'progressbar');
+    j.setAttribute('aria-valuemin', 0); j.setAttribute('aria-valuemax', l.length); j.setAttribute('aria-valuenow', nbFaits(l));
+    j.setAttribute('aria-label', nbFaits(l) + ' sur ' + l.length);
+    const p = creer('span');
+    p.style.width = l.length ? nbFaits(l) / l.length * 100 + '%' : '0';
+    if (nbFaits(l)) p.style.minWidth = '4px';
+    j.appendChild(p);
+    return j;
+  }
+  function rang(titre, liste, lien) {
+    const a = creer(lien ? 'a' : 'div', 'rang');
+    if (lien) a.href = lien;
+    a.appendChild(creer('b', '', titre));
+    a.appendChild(jauge(liste));
+    a.appendChild(creer('span', 'pc', pourcent(liste)));
+    a.appendChild(creer('span', 'nb', nbFaits(liste) + ' / ' + liste.length));
+    a.appendChild(creer('span', 'va', lien ? '›' : ''));
+    return a;
+  }
+
+  function dessiner() {
+    const n = niveau();
+    const liste = parc.equipements.filter(e => (!n.site || e.site === n.site) && (!n.categorie || e.categorie === n.categorie));
+    document.title = el('titre').textContent = 'Entretien annuel ' + parc.annee;
+
+    const fil = el('fil');
+    fil.innerHTML = '';
+    const etape = (texte, lien) => {
+      if (fil.children.length) fil.appendChild(creer('span', 'gris', '›'));
+      const x = creer(lien ? 'a' : 'b', '', texte);
+      if (lien) x.href = lien; else x.setAttribute('aria-current', 'page');
+      fil.appendChild(x);
+    };
+    etape('Tous les sites', n.site ? '#' : '');
+    if (n.site) etape(n.site, n.categorie ? adresse(n.site) : '');
+    if (n.categorie) etape(n.categorie, '');
+
+    const total = el('secTotal');
+    total.innerHTML = '';
+    const t = creer('div', 'total');
+    t.appendChild(creer('b', '', pourcent(liste)));
+    const f = nbFaits(liste);
+    t.appendChild(creer('span', '', f + ' équipement' + (f > 1 ? 's' : '') + ' entretenu' + (f > 1 ? 's' : '') + ' sur ' + liste.length));
+    total.appendChild(t); total.appendChild(jauge(liste, true));
+
+    const zone = el('secDetail');
+    zone.innerHTML = '';
+    if (!n.site) {
+      zone.appendChild(creer('h2', '', 'Par site'));
+      parc.sites.forEach(s => zone.appendChild(rang(s, liste.filter(e => e.site === s), adresse(s))));
+    } else if (!n.categorie) {
+      zone.appendChild(creer('h2', '', 'Par type d\'équipement'));
+      uniques(liste.map(e => e.categorie)).forEach(c => zone.appendChild(rang(c, liste.filter(e => e.categorie === c), adresse(n.site, c))));
+    } else {
+      zone.appendChild(creer('h2', '', 'Par équipement'));
+      const leg = creer('div', 'legende');
+      [['carre oui', 'entretien fait'], ['carre', 'à faire']].forEach(x => { const s = creer('span'); s.appendChild(creer('span', x[0])); s.appendChild(document.createTextNode(x[1])); leg.appendChild(s); });
+      zone.appendChild(leg);
+      // Regards par piste, équipements mobiles par modèle
+      const cle = e => (liste.some(x => x.piste) ? e.piste || 'Sans piste' : e.modele || 'Sans modèle');
+      uniques(liste.map(cle)).forEach(g => {
+        const siens = liste.filter(e => cle(e) === g);
+        const lot = creer('div', 'lot'), tete = creer('div'), puces = creer('div', 'puces');
+        tete.appendChild(creer('b', '', g));
+        tete.appendChild(creer('span', '', pourcent(siens) + ', ' + nbFaits(siens) + ' sur ' + siens.length));
+        tete.appendChild(jauge(siens));
+        siens.forEach(e => {
+          const a = lienEquipement(e.numero, 'puce' + (e.entretien ? ' oui' : ''), court(e.numero));
+          a.title = e.entretien ? e.numero + ' : fait le ' + e.entretien.le + ' par ' + e.entretien.par + ', ' + e.entretien.bilan : e.numero + ' : à faire';
+          puces.appendChild(a);
+        });
+        lot.appendChild(tete); lot.appendChild(puces); zone.appendChild(lot);
+      });
+    }
+
+    const tri = e => e.entretien.le.split('/').reverse().join('');
+    const faits = liste.filter(e => e.entretien).sort((a, b) => tri(b).localeCompare(tri(a)));
+    const montres = n.categorie ? faits : faits.slice(0, 10);
+    el('titreFaits').textContent = n.categorie ? 'Entretiens faits' : 'Derniers entretiens';
+    const zf = el('faits');
+    zf.innerHTML = '';
+    if (!montres.length) zf.appendChild(creer('p', 'vide', 'Aucun entretien ' + parc.annee + ' enregistré.'));
+    montres.forEach(e => {
+      const x = e.entretien, l = creer('div', 'fiche');
+      l.appendChild(lienEquipement(e.numero));
+      l.appendChild(creer('span', 'gris', x.le));
+      l.appendChild(creer('span', '', x.par));
+      l.appendChild(creer('span', /persistante/i.test(x.bilan) ? 'erreur' : '', x.bilan));
+      if (/^https:/.test(x.rapport || '')) { const a = creer('a', '', 'Rapport PDF'); a.href = x.rapport; a.target = '_blank'; a.rel = 'noopener'; l.appendChild(a); }
+      else l.appendChild(creer('span'));
+      zf.appendChild(l);
+    });
+    el('maj').textContent = 'Mis à jour à ' + parc.heure.replace(':', ' h ') + (parc.alertes.length ? ' · ' + parc.alertes.join(' ') : '');
+  }
+  addEventListener('hashchange', function () { if (parc) { dessiner(); scrollTo(0, 0); } });
+  lancerOutil('chargerParc', [{}], function (r) { parc = r; dessiner(); });
+</script>
+</body>
+</html>
