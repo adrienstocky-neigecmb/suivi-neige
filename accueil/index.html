@@ -21,6 +21,7 @@
   .outil.saisir { background: #1e4f77; border-color: #1e4f77; }
   .outil.saisir b, .outil.saisir::after { color: #fff; }
   .outil.saisir span { color: #dbe7f1; }
+  .version { margin: 24px 0 0; font-size: 14px; color: #5b6b7b; }
 </style>
 </head>
 <body>
@@ -31,6 +32,25 @@
   <a class="outil" href="../prodagm/"><div><b>Production AGM</b><span>Regards en production par jour et par poste, points à savoir</span></div></a>
   <a class="outil" href="../agm/"><div><b>Équipements AGM</b><span>Statut et emplacement de chaque équipement</span></div></a>
   <a class="outil" href="../maintenance/"><div><b>Entretien annuel</b><span>Avancement global, par site et par équipement</span></div></a>
+  <p class="version" id="version" hidden></p>
 </main>
+<script>
+  // Version installée sur cet appareil, donnée par sw.js. Nouvelle version prête : la page se recharge.
+  if ('serviceWorker' in navigator) {
+    const sw = navigator.serviceWorker, avant = !!sw.controller;
+    const afficher = function () {
+      if (!sw.controller) return;
+      const canal = new MessageChannel();
+      canal.port1.onmessage = function (e) {
+        const p = document.getElementById('version');
+        p.textContent = 'Version ' + e.data; p.hidden = false;
+      };
+      sw.controller.postMessage('version', [canal.port2]);
+    };
+    sw.addEventListener('controllerchange', function () { if (avant) location.reload(); else afficher(); });
+    sw.register('../sw.js').catch(function () {});
+    afficher();
+  }
+</script>
 </body>
 </html>
