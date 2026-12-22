@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e4f77">
+<link rel="icon" href="../icon-192.png">
+<title>Production AGM</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.4; color: #1c2733; background: #eef2f6; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 26px; margin: 0; color: #1e4f77; }
+  h2 { font-size: 19px; margin: 0 0 12px; color: #1e4f77; }
+  .carte { background: #fff; border: 1px solid #d5dde6; border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+  .tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 0 0 16px; }
+  .jour { display: flex; align-items: center; gap: 8px; }
+  button, input { font: inherit; }
+  .jour button, .bouton { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid #b8c4d0; border-radius: 8px; background: #fff; color: #1e4f77; }
+  .jour button:disabled { color: #b8c4d0; }
+  .jour input { min-height: 44px; padding: 0 10px; border: 1px solid #b8c4d0; border-radius: 8px; background: #fff; color: #1c2733; }
+  .date { font-size: 19px; font-weight: bold; margin: 0 0 12px; }
+  .date::first-letter { text-transform: uppercase; }
+  .filtres { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .filtres button { min-height: 44px; padding: 6px 14px; border: 1px solid #b8c4d0; border-radius: 8px; background: #fff; color: #1c2733; text-align: left; }
+  .filtres button small { display: block; font-size: 13px; color: #5b6b7b; }
+  .filtres button.choisi { border-color: #1e4f77; background: #1e4f77; color: #fff; }
+  .filtres button.choisi small { color: #dbe7f1; }
+  .legende { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #5b6b7b; margin: 0 0 12px; }
+  .legende span { display: inline-flex; align-items: center; gap: 6px; }
+  .carre { width: 18px; height: 18px; border-radius: 4px; border: 1px solid #b8c4d0; background: #fff; }
+  .carre.oui { background: #1e4f77; border-color: #1e4f77; }
+  .ligne { display: grid; grid-template-columns: 190px 1fr; gap: 6px 14px; border-top: 1px solid #d5dde6; padding: 10px 0; }
+  .ligne > div:first-child b { display: block; }
+  .ligne > div:first-child span { font-size: 14px; color: #5b6b7b; }
+  .puces { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: 6px; }
+  .puce { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 9px; border: 1px solid #b8c4d0; border-radius: 6px; background: #fff; color: #5b6b7b; text-decoration: none; font-size: 15px; }
+  .puce.oui { background: #1e4f77; border-color: #1e4f77; color: #fff; font-weight: bold; }
+  .pastille { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: 12px; font-weight: bold; line-height: 1; border: 2px solid #98a4b0; background: #fff; color: #fff; }
+  .pastille.Vert { background: #2e7d32; border-color: #2e7d32; }
+  .pastille.Jaune { background: #f2b600; border-color: #f2b600; color: #1c2733; }
+  .pastille.Rouge { background: #c62828; border-color: #c62828; }
+  .puce.oui .pastille { border-color: #fff; }
+  .info { display: grid; grid-template-columns: 190px 1fr; gap: 4px 14px; border-top: 1px solid #d5dde6; padding: 12px 0; }
+  .info a { font-weight: bold; color: #1e4f77; }
+  .info > div:first-child span { display: block; font-size: 14px; color: #5b6b7b; }
+  .fait { display: flex; gap: 8px; margin: 0 0 6px; }
+  .fait:last-child { margin: 0; }
+  .fait p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; min-width: 0; }
+  .fait small { color: #5b6b7b; font-size: 14px; }
+  .postes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .postes .carte { margin: 0; }
+  .postes h3 { margin: 0; font-size: 17px; }
+  .postes .horaire { font-size: 14px; color: #5b6b7b; margin: 0 0 8px; }
+  .postes p { margin: 0 0 8px; overflow-wrap: anywhere; }
+  .consigne { background: #eef2f6; border-radius: 8px; padding: 8px 12px; white-space: pre-line; }
+  .vide { color: #5b6b7b; margin: 0; }
+  .erreur { color: #a32d2d; }
+  .pied { font-size: 14px; color: #5b6b7b; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  a { color: #1e4f77; }
+  #secCode { max-width: 420px; }
+  #secCode input { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid #b8c4d0; border-radius: 8px; margin: 6px 0 12px; }
+  #secCode button { width: 100%; min-height: 50px; border: 0; border-radius: 8px; background: #1e4f77; color: #fff; font-weight: bold; }
+  :focus-visible { outline: 3px solid #7fb0d8; outline-offset: 1px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 640px) {
+    .ligne, .info { grid-template-columns: 1fr; }
+    .jour { width: 100%; } .jour input { flex: 1; min-width: 0; }
+  }
+  @media print {
+    body { background: #fff; } .jour, .filtres, .pied { display: none; } .carte { break-inside: avoid; }
+    .puce.oui, .pastille, .carre.oui { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="tete">
+    <h1 id="titre">Production AGM</h1>
+    <div class="jour" id="navJour" hidden>
+      <button id="avant" aria-label="Jour précédent">◀</button>
+      <input id="date" type="date" aria-label="Date">
+      <button id="apres" aria-label="Jour suivant">▶</button>
+      <button id="aujourdhui">Dernier jour</button>
+    </div>
+  </div>
+
+  <section id="secCode" class="carte" hidden>
+    <label for="code">Code équipe</label>
+    <input id="code" type="password" autocomplete="off">
+    <p class="erreur" id="errCode"></p>
+    <button id="btnCode">Valider</button>
+  </section>
+
+  <p id="etat" class="carte" role="status">Chargement…</p>
+
+  <div id="contenu" hidden>
+    <p class="date" id="jour"></p>
+    <section class="carte">
+      <h2>Regards en production</h2>
+      <div class="filtres" id="filtres"></div>
+      <div class="legende" id="legende"></div>
+      <div id="plan"></div>
+    </section>
+    <section class="carte">
+      <h2 style="margin-bottom: 4px;">À savoir par regard</h2>
+      <p class="legende">Statuts à cet instant, remarques du jour affiché.</p>
+      <div id="infos"></div>
+    </section>
+    <h2>Par poste</h2>
+    <div class="postes" id="postes"></div>
+    <p class="pied" style="margin-top: 16px;"><span id="maj"></span><a href="../">Ouvrir la saisie</a></p>
+  </div>
+</main>
+
+<script>
+  // Pour un autre site : copier ce dossier (ex. prodbalme) et changer SITE.
+  const SITE = 'AGM';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxm-hmSK2ZFqADJsRBq984wQrb94H8MUPwEq8UbMpb_7QUZQLYH45oiF8oF5WtGvmQ-/exec';
+  const STATUTS = { Vert: 'Bon pour utilisation', Jaune: 'Utilisable, entretien nécessaire', Rouge: 'Non utilisable en l\'état' };
+  const SIGNES = { Vert: '✓', Jaune: '!', Rouge: '✕' };
+  const el = id => document.getElementById(id);
+  const lire = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const ecrire = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const court = n => n.replace(/^[^-]*-/, '');
+  let vue = null, filtre = '', jeton = 0;
+  let dateVoulue = (/^\d{4}-\d\d-\d\d$/.exec(new URLSearchParams(location.search).get('d') || '') || [''])[0];
+
+  function creer(balise, classe, texte) {
+    const e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function pastille(statut) {
+    const p = creer('span', 'pastille ' + (statut || ''), SIGNES[statut] || '');
+    p.setAttribute('role', 'img');
+    p.setAttribute('aria-label', STATUTS[statut] || 'Statut non renseigné');
+    return p;
+  }
+  const texteDuree = h => String(Math.round(h * 100) / 100).replace('.', ',') + ' h';
+  const pluriel = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
+
+  function demanderCode(message) {
+    el('etat').hidden = true; el('contenu').hidden = true; el('navJour').hidden = true;
+    el('errCode').textContent = message || '';
+    el('secCode').hidden = false;
+  }
+  el('btnCode').onclick = function () {
+    const c = el('code').value.trim();
+    if (!c) { el('errCode').textContent = 'Saisir le code équipe.'; return; }
+    ecrire('codeEquipe', c); el('secCode').hidden = true; charger();
+  };
+  el('code').onkeydown = e => { if (e.key === 'Enter') el('btnCode').click(); };
+
+  async function charger(discret) {
+    const code = lire('codeEquipe');
+    if (!code) { demanderCode(); return; }
+    const moi = ++jeton;
+    if (!discret) { el('etat').textContent = 'Chargement…'; el('etat').className = 'carte'; el('etat').hidden = false; }
+    try {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ fn: 'chargerVueProduction', args: [code, { site: SITE, date: dateVoulue }] }) });
+      const j = await r.json();
+      if (moi !== jeton) return;
+      if (!j.ok) throw new Error(j.erreur || 'Erreur serveur');
+      const memeJour = vue && vue.date === j.resultat.date;
+      vue = j.resultat;
+      if (!memeJour || !vue.postes.some(p => p.nom === filtre)) filtre = '';
+      el('etat').hidden = true;
+      dessiner();
+    } catch (e) {
+      if (moi !== jeton) return;
+      if (String(e.message).indexOf('CODE') !== -1) { try { localStorage.removeItem('codeEquipe'); } catch (x) {} demanderCode('Code incorrect.'); return; }
+      if (discret) return;       // l'affichage précédent reste en place
+      el('etat').textContent = e instanceof TypeError ? 'Pas de réseau. Réessayer dans un instant.'
+        : e.message === 'Fonction inconnue.' ? 'La page de production n\'est pas encore activée.' : e.message;
+      el('etat').className = 'carte erreur'; el('etat').hidden = false;
+    }
+  }
+
+  const retenus = () => vue.postes.filter(p => !filtre || p.nom === filtre);
+  function dessiner() {
+    el('contenu').hidden = false; el('navJour').hidden = false;
+    el('date').value = vue.date; el('date').max = vue.aujourdhui;
+    el('avant').disabled = !vue.jours.some(d => d < vue.date);
+    el('apres').disabled = !vue.jours.some(d => d > vue.date);
+    const d = vue.date.split('-').map(Number);
+    el('jour').textContent = new Date(d[0], d[1] - 1, d[2]).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    el('maj').textContent = 'Mis à jour à ' + vue.heure.replace(':', ' h ');
+    dessinerFiltres(); dessinerPlan(); dessinerInfos(); dessinerPostes();
+  }
+
+  function dessinerFiltres() {
+    const zone = el('filtres');
+    zone.innerHTML = '';
+    const nb = postes => { const s = {}; postes.forEach(p => p.regards.forEach(r => { if (r.produit) s[r.numero] = 1; })); return Object.keys(s).length; };
+    [{ nom: '', titre: 'Toute la journée', n: nb(vue.postes) }]
+      .concat(vue.postes.map(p => ({ nom: p.nom, titre: p.nom, n: nb([p]) }))).forEach(x => {
+        const b = creer('button', x.nom === filtre ? 'choisi' : '', x.titre);
+        b.setAttribute('aria-pressed', String(x.nom === filtre));
+        b.appendChild(creer('small', '', pluriel(x.n, 'regard')));
+        b.onclick = function () { filtre = x.nom; dessinerFiltres(); dessinerPlan(); dessinerInfos(); };
+        zone.appendChild(b);
+      });
+    zone.hidden = !vue.postes.length;
+    const leg = el('legende');
+    leg.innerHTML = '';
+    const ajouter = (signe, texte) => { const s = creer('span'); s.appendChild(signe); s.appendChild(document.createTextNode(texte)); leg.appendChild(s); };
+    ajouter(creer('span', 'carre oui'), 'a produit');
+    ajouter(creer('span', 'carre'), 'n\'a pas produit');
+    if (vue.suivi) { ajouter(pastille('Vert'), 'bon'); ajouter(pastille('Jaune'), 'entretien nécessaire'); ajouter(pastille('Rouge'), 'non utilisable'); }
+  }
+
+  /** Statut le plus sévère du regard et de son contenu. */
+  function pire(r) {
+    const tous = [r.statut].concat((r.contenu || []).map(c => c.statut));
+    return ['Rouge', 'Jaune', 'Vert'].find(s => tous.indexOf(s) !== -1) || '';
+  }
+  function dessinerPlan() {
+    const zone = el('plan');
+    zone.innerHTML = '';
+    const produits = {};
+    retenus().forEach(p => p.regards.forEach(r => { if (r.produit) (produits[r.numero] = produits[r.numero] || []).push(p.nom); }));
+    if (!vue.postes.length) zone.appendChild(creer('p', 'vide', 'Aucune production enregistrée ce jour.'));
+    const pistes = vue.regards.map(r => r.piste || 'Sans piste').filter((p, i, l) => l.indexOf(p) === i);
+    pistes.forEach(piste => {
+      const siens = vue.regards.filter(r => (r.piste || 'Sans piste') === piste);
+      const n = siens.filter(r => produits[r.numero]).length;
+      const ligne = creer('div', 'ligne');
+      const nom = creer('div');
+      nom.appendChild(creer('b', '', piste)); nom.appendChild(creer('span', '', n + ' sur ' + siens.length));
+      const puces = creer('div', 'puces');
+      siens.forEach(r => {
+        const a = creer('a', 'puce' + (produits[r.numero] ? ' oui' : ''), court(r.numero));
+        a.href = '../?n=' + encodeURIComponent(r.numero);
+        a.title = r.numero + (produits[r.numero] ? ' : ' + produits[r.numero].join(', ') : ' : n\'a pas produit');
+        const s = pire(r);
+        if (s) a.appendChild(pastille(s));
+        puces.appendChild(a);
+      });
+      ligne.appendChild(nom); ligne.appendChild(puces);
+      zone.appendChild(ligne);
+    });
+  }
+
+  function dessinerInfos() {
+    const zone = el('infos');
+    zone.innerHTML = '';
+    const ordre = { Rouge: 0, Jaune: 1 };
+    const liste = vue.regards.map((r, i) => {
+      const faits = [];
+      const statut = (qui, x) => {
+        if (x.statut === 'Rouge' || x.statut === 'Jaune') faits.push({ statut: x.statut, texte: (qui ? qui + ' : ' : '') + STATUTS[x.statut] + (x.note ? '. ' + x.note : ''), source: [x.par, x.le].filter(String).join(', ') });
+      };
+      statut('', r);
+      (r.contenu || []).forEach(c => statut(c.numero, c));
+      retenus().forEach(p => p.regards.filter(x => x.numero === r.numero && x.remarque)
+        .forEach(x => faits.push({ texte: x.remarque, source: p.nom + ', ' + x.par })));
+      return { r: r, faits: faits, rang: Math.min.apply(null, faits.map(f => f.statut in ordre ? ordre[f.statut] : 2).concat([3])), i: i };
+    }).filter(x => x.faits.length).sort((a, b) => a.rang - b.rang || a.i - b.i);
+    if (!liste.length) { zone.appendChild(creer('p', 'vide', 'Rien à signaler.')); return; }
+    liste.forEach(x => {
+      const div = creer('div', 'info');
+      const qui = creer('div');
+      const a = creer('a', '', x.r.numero);
+      a.href = '../?n=' + encodeURIComponent(x.r.numero);
+      qui.appendChild(a); qui.appendChild(creer('span', '', x.r.piste));
+      const quoi = creer('div');
+      x.faits.forEach(f => {
+        const l = creer('div', 'fait');
+        if (f.statut) l.appendChild(pastille(f.statut));
+        const p = creer('p', '', f.texte);
+        if (f.source) p.appendChild(creer('small', '', ' (' + f.source + ')'));
+        l.appendChild(p); quoi.appendChild(l);
+      });
+      div.appendChild(qui); div.appendChild(quoi);
+      zone.appendChild(div);
+    });
+  }
+
+  /** ['R5','R6','R7','R9'] → « R5 à R7, R9 » */
+  function plages(noms) {
+    const t = [];
+    noms.forEach(nom => {
+      const m = nom.match(/^(\D*)(\d+)$/), d = t[t.length - 1];
+      if (m && d && d.p === m[1] && d.fin + 1 === Number(m[2])) { d.fin++; d.b = nom; }
+      else t.push({ p: m ? m[1] : null, debut: m ? Number(m[2]) : 0, fin: m ? Number(m[2]) : 0, a: nom, b: nom });
+    });
+    return t.map(x => x.fin - x.debut >= 2 ? x.a + ' à ' + x.b : x.fin > x.debut ? x.a + ', ' + x.b : x.a).join(', ');
+  }
+  const debutMin = p => { const m = /^(\d+)\s*[h:]\s*(\d*)/.exec(p.debut || ''); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 9999; };
+  function dessinerPostes() {
+    const zone = el('postes');
+    zone.innerHTML = '';
+    if (!vue.postes.length) { zone.appendChild(creer('p', 'carte vide', 'Aucun poste enregistré ce jour.')); return; }
+    // Le plus récent en premier : c'est ce que l'équipe suivante vient lire
+    vue.postes.slice().sort((a, b) => debutMin(b) - debutMin(a)).forEach(p => {
+      const c = creer('section', 'carte');
+      c.appendChild(creer('h3', '', p.nom));
+      c.appendChild(creer('p', 'horaire', p.debut ? p.debut + ' à ' + p.fin : ''));
+      c.appendChild(creer('p', '', p.equipe.map(t => t.nom + (t.heures ? ' (' + texteDuree(t.heures) + ')' : '')).join(', ')));
+      p.commentaires.forEach(x => c.appendChild(creer('p', 'consigne', x.texte + (p.equipe.length > 1 ? ' (' + x.par + ')' : ''))));
+      const oui = {};
+      p.regards.forEach(r => { if (r.produit) oui[r.numero] = 1; });
+      const siens = vue.regards.filter(r => oui[r.numero]);
+      if (!siens.length) c.appendChild(creer('p', 'vide', 'Aucun regard en production.'));
+      siens.map(r => r.piste || 'Sans piste').filter((x, i, l) => l.indexOf(x) === i).forEach(piste => {
+        const l = creer('p');
+        l.appendChild(creer('b', '', piste + ' : '));
+        l.appendChild(document.createTextNode(plages(siens.filter(r => (r.piste || 'Sans piste') === piste).map(r => court(r.numero)))));
+        c.appendChild(l);
+      });
+      zone.appendChild(c);
+    });
+  }
+
+  function aller(date) { dateVoulue = date; history.replaceState(null, '', date ? '?d=' + date : location.pathname); charger(); }
+  el('avant').onclick = () => aller(vue.jours.filter(d => d < vue.date).pop());
+  el('apres').onclick = () => aller(vue.jours.filter(d => d > vue.date)[0]);
+  el('date').onchange = () => { if (el('date').value) aller(el('date').value); };
+  el('aujourdhui').onclick = () => aller('');
+  // Rafraîchissement toutes les 5 minutes, et au retour sur la page
+  setInterval(() => { if (!document.hidden && vue) charger(true); }, 5 * 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && vue) charger(true); });
+  document.title = el('titre').textContent = 'Production ' + SITE;
+  charger();
+</script>
+</body>
+</html>
